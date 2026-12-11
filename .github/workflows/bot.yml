@@ -1,0 +1,56 @@
+name: MoO bot
+
+on:
+  schedule:
+    # كل 5 ساعات. الجوب بيشتغل حوالي 5 ساعات ونص، فالجدولة اللي بعدها بتستنى
+    # لحد ما الجوب الحالي يخلص (concurrency) ومفيش اتنين بيتنافسوا على getUpdates.
+    - cron: "23 */5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# بوت واحد بس يشتغل في نفس الوقت: تحديثين في نفس اللحظة = خطأ 409 من تليجرام
+concurrency:
+  group: moo-bot-polling
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check data file
+        run: |
+          python -c "import json; d=json.load(open('data.json'))['terms']; print('terms:', sorted(d)); print('files:', sum(len(s['files']) for t in d.values() for s in t['subjects']))"
+
+      - name: Run bot
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        run: |
+          set -uo pipefail
+          echo "bot start: $(date -u +%FT%TZ)"
+          python -u bot.py --max-runtime 19800
+          echo "bot stop: $(date -u +%FT%TZ) exit=$?"
+
+      # بيحافظ على الجدولة شغالة: GitHub بيوقف الـ schedule بعد 60 يوم من غير نشاط
+      - name: Keep the schedule alive
+        if: always()
+        run: |
+          set -uo pipefail
+          if [ -f heartbeat.txt ] && [ -n "$(find heartbeat.txt -mtime -20)" ]; then
+            echo "heartbeat is recent, nothing to do"
+            exit 0
+          fi
+          date -u +%FT%TZ > heartbeat.txt
+          git config user.name "MoO bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add heartbeat.txt
+          git commit -m "heartbeat $(date -u +%F)"
+          git push
