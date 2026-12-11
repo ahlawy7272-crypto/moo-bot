@@ -34,10 +34,9 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
         run: |
-          set -uo pipefail
           echo "bot start: $(date -u +%FT%TZ)"
           python -u bot.py --max-runtime 19800
-          echo "bot stop: $(date -u +%FT%TZ) exit=$?"
+          echo "bot stop: $(date -u +%FT%TZ)"
 
       # بيحافظ على الجدولة شغالة: GitHub بيوقف الـ schedule بعد 60 يوم من غير نشاط
       - name: Keep the schedule alive
