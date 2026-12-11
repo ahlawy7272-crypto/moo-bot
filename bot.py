@@ -56,6 +56,28 @@ def file_icon(kind):
     return {"video": "🎬", "photo": "🖼", "document": "📄", "audio": "🎧"}.get(kind, "📄")
 
 
+def file_buttons(tid, sidx, fidx, item, num):
+    """زرار الملف: لو معانا file_id الزرار بيبعت الملف نفسه، غير كده بيفتح اللينك.
+    وفي الحالتين فيه زرار 🔗 جنبه بيفتح الملف على القناة."""
+    label = "%s %d. %s" % (file_icon(item["type"]), num, clip(item["name"], 42))
+    if item.get("file_id"):
+        primary = {"text": label, "callback_data": "f:%s:%d:%d" % (tid, sidx, fidx)}
+    else:
+        primary = {"text": label, "url": file_link(item["id"])}
+    return [primary, {"text": "🔗", "url": file_link(item["id"])}]
+
+
+def find_file(terms, tid, sidx, fidx):
+    term = terms.get(tid) or {}
+    subjects = term.get("subjects") or []
+    if not 0 <= sidx < len(subjects):
+        return None
+    files = subjects[sidx]["files"]
+    if not 0 <= fidx < len(files):
+        return None
+    return files[fidx]
+
+
 def esc(text):
     return (str(text).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;"))
 
@@ -87,12 +109,12 @@ def search_terms(terms, query):
         term = terms.get(tid)
         if not term or term.get("coming_soon"):
             continue
-        for subject in term["subjects"]:
+        for sidx, subject in enumerate(term["subjects"]):
             subj_norm = normalize(subject["name"])
-            for item in subject["files"]:
+            for fidx, item in enumerate(subject["files"]):
                 hay = subj_norm + " " + normalize(item["name"])
                 if all(w in hay for w in words):
-                    hits.append((tid, subject["name"], item))
+                    hits.append((tid, sidx, fidx, subject["name"], item))
                     if len(hits) >= SEARCH_LIMIT * 4:
                         return hits
     return hits
@@ -140,6 +162,14 @@ class Bot:
         if keyboard is not None:
             params["reply_markup"] = {"inline_keyboard": keyboard}
         return self.call("sendMessage", params)
+
+    def send_document(self, chat_id, file_id, caption):
+        params = {
+            "chat_id": chat_id,
+            "document": file_id,
+            "caption": clip(caption, 1024),
+        }
+        return self.call("sendDocument", params, timeout=60)
 
     def edit(self, chat_id, message_id, text, keyboard=None):
         params = {
@@ -227,11 +257,7 @@ def view_subject(terms, tid, sidx, page):
         num = page * PAGE_SIZE + offset + 1
         lines.append("%d. %s <b>%s</b> — %s" % (
             num, file_icon(item["type"]), esc(item["name"]), item["size"]))
-        lines.append(file_link(item["id"]))
-        rows.append([{
-            "text": "%s %d. %s" % (file_icon(item["type"]), num, clip(item["name"], 42)),
-            "url": file_link(item["id"]),
-        }])
+        rows.append(file_buttons(tid, sidx, page * PAGE_SIZE + offset, item, num))
     text = "\n".join(lines)
     if len(text) > MAX_TEXT:
         text = text[:MAX_TEXT] + "\n…"
@@ -262,19 +288,40 @@ def view_search(terms, query):
     hits = hits[:SEARCH_LIMIT]
     lines = ["🔍 <b>نتائج البحث:</b> «%s»" % esc(query), ""]
     rows = []
-    for num, (tid, sname, item) in enumerate(hits, 1):
+    for num, (tid, sidx, fidx, sname, item) in enumerate(hits, 1):
         lines.append("%d. %s <b>%s</b> — %s" % (num, file_icon(item["type"]), esc(item["name"]), item["size"]))
         lines.append("%s · %s" % (TERM_TITLES.get(tid, tid), esc(sname)))
-        lines.append(file_link(item["id"]))
-        rows.append([{
-            "text": "%s %d. %s" % (file_icon(item["type"]), num, clip(item["name"], 42)),
-            "url": file_link(item["id"]),
-        }])
+        rows.append(file_buttons(tid, sidx, fidx, item, num))
     text = "\n".join(lines)
     if len(text) > MAX_TEXT:
         text = text[:MAX_TEXT] + "\n…"
     rows.append([{"text": "🔙 رجوع", "callback_data": "home"}])
     return text, rows
+
+
+def deliver_file(bot, terms, chat_id, data):
+    """بيبعت الملف نفسه لو معانا file_id، وإلا بيرجع للينك."""
+    parts = data.split(":")
+    if len(parts) != 4:
+        return
+    _, tid, sidx, fidx = parts
+    item = find_file(terms, tid, int(sidx), int(fidx))
+    if item is None:
+        bot.send(chat_id, "معلش، الملف ده مش موجود.",
+                 [[{"text": "🏠 القائمة", "callback_data": "home"}]])
+        return
+    file_id = item.get("file_id")
+    if file_id:
+        try:
+            bot.send_document(chat_id, file_id, item["name"])
+            return
+        except ApiError as exc:
+            # file_id بايظ؟ منسيبش الدكتور من غير حاجة: بنبعت اللينك بدله.
+            print("sendDocument failed for id %s: %s" % (item["id"], exc), flush=True)
+    bot.send(chat_id,
+             "📄 <b>%s</b>\n%s\n\n%s" % (esc(item["name"]), esc(item["size"]),
+                                          file_link(item["id"])),
+             [[{"text": "🏠 القائمة", "callback_data": "home"}]])
 
 
 # ---------------------------------------------------------------- updates
@@ -297,6 +344,10 @@ def handle_update(bot, terms, update, state):
         try:
             if data == "noop":
                 bot.call("answerCallbackQuery", {"callback_query_id": cb["id"]})
+                return
+            if data.startswith("f:"):
+                bot.call("answerCallbackQuery", {"callback_query_id": cb["id"]})
+                deliver_file(bot, terms, chat_id, data)
                 return
             if data == "home":
                 text, kb = view_home(terms)
