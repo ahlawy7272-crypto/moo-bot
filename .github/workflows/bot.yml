@@ -2,10 +2,15 @@ name: MoO bot
 
 on:
   schedule:
-    # كل 5 ساعات. الجوب بيشتغل حوالي 5 ساعات ونص، فالجدولة اللي بعدها بتستنى
-    # لحد ما الجوب الحالي يخلص (concurrency) ومفيش اتنين بيتنافسوا على getUpdates.
+    # كل 5 ساعات. الجوب بيشتغل حوالي 5 ساعات ونص، واللي بعده بيستنى اللي قبله
+    # يخلص (concurrency) فمفيش اتنين بيسحبوا التحديثات في نفس الوقت.
     - cron: "23 */5 * * *"
   workflow_dispatch:
+    inputs:
+      minutes:
+        description: "مدة التشغيل بالدقايق (افتراضي 330)"
+        required: false
+        default: "330"
 
 permissions:
   contents: write
@@ -18,9 +23,11 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 350
+    timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
 
       - uses: actions/setup-python@v5
         with:
@@ -33,16 +40,16 @@ jobs:
       - name: Run bot
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          RUNTIME_MINUTES: ${{ github.event.inputs.minutes || '330' }}
         run: |
-          echo "bot start: $(date -u +%FT%TZ)"
-          python -u bot.py --max-runtime 19800
+          echo "bot start: $(date -u +%FT%TZ) runtime ${RUNTIME_MINUTES}min"
+          python -u bot.py --max-runtime $(( RUNTIME_MINUTES * 60 ))
           echo "bot stop: $(date -u +%FT%TZ)"
 
-      # بيحافظ على الجدولة شغالة: GitHub بيوقف الـ schedule بعد 60 يوم من غير نشاط
+      # بيحافظ على الجدولة شغالة: GitHub بيوقف الـ schedule بعد 60 يوم من غير نشاط في الريبو
       - name: Keep the schedule alive
         if: always()
         run: |
-          set -uo pipefail
           if [ -f heartbeat.txt ] && [ -n "$(find heartbeat.txt -mtime -20)" ]; then
             echo "heartbeat is recent, nothing to do"
             exit 0
