@@ -388,18 +388,30 @@ def poll_forever(bot, terms, deadline):
     except ApiError as exc:
         print("setMyCommands: %s" % exc, flush=True)
 
-    # skip the backlog so a restart never re-sends old menus
+    # الإقلاع: بنرد على اللي اتبعت والبوت واقف (آخر 6 ساعات) بدل ما نرميه،
+    # وبنعدّي أي حاجة أقدم من كده عشان مانبعتش رسايل قديمة.
+    offset = 0
     try:
-        last = bot.call("getUpdates", {"offset": -1, "timeout": 0,
-                                       "allowed_updates": ["message", "callback_query"]})
-        if last:
-            offset = last[-1]["update_id"] + 1
-            print("skipped %d pending update(s)" % len(last), flush=True)
-        else:
-            offset = 0
+        pending = bot.call("getUpdates", {"offset": 0, "timeout": 0, "limit": 50,
+                                          "allowed_updates": ["message", "callback_query"]}) or []
     except ApiError as exc:
         print("priming getUpdates: %s" % exc, flush=True)
-        offset = 0
+        pending = []
+    if pending:
+        cutoff = time.time() - 6 * 3600
+        answered = 0
+        for update in pending:
+            offset = update["update_id"] + 1
+            stamp = (update.get("message") or {}).get("date") or \
+                    ((update.get("callback_query") or {}).get("message") or {}).get("date") or 0
+            if stamp and stamp < cutoff:
+                continue
+            try:
+                handle_update(bot, terms, update, state)
+                answered += 1
+            except Exception:
+                print("backlog handler crash:\n%s" % traceback.format_exc(), flush=True)
+        print("answered %d message(s) sent while the bot was down" % answered, flush=True)
 
     idle_since = time.time()
     while not _stop:
