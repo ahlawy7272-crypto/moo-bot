@@ -1,0 +1,80 @@
+{
+ "التهاب رئوي": [
+  "pneumonia"
+ ],
+ "ضغط": [
+  "pressure"
+ ],
+ "اطفال": [
+  "children",
+  "child"
+ ],
+ "حديثي الولادة": [
+  "neonatal",
+  "newborn"
+ ],
+ "حمل": [
+  "pregnancy"
+ ],
+ "نفسية": [
+  "psychiatric",
+  "mental"
+ ],
+ "مسنين": [
+  "geriatric",
+  "elderly"
+ ],
+ "كلى": [
+  "urinary",
+  "kidney"
+ ],
+ "تنفسي": [
+  "respiratory"
+ ],
+ "نمو": [
+  "growth"
+ ],
+ "تقييم": [
+  "assessment"
+ ],
+ "جودة": [
+  "quality"
+ ],
+ "ادارة": [
+  "management"
+ ],
+ "ابحاث": [
+  "research"
+ ],
+ "بحث": [
+  "research"
+ ],
+ "وبائيات": [
+  "epidemiology"
+ ],
+ "نزيف": [
+  "bleeding"
+ ],
+ "سكري": [
+  "diabetes"
+ ],
+ "اسنان": [
+  "dental"
+ ],
+ "قسطرة": [
+  "catheter"
+ ],
+ "حقن": [
+  "injection"
+ ],
+ "ادوية": [
+  "drug"
+ ],
+ "صحة نفسية": [
+  "mental health"
+ ],
+ "عناية مركزة": [
+  "intensive",
+  "critical care"
+ ]
+}

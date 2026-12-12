@@ -121,11 +121,79 @@ B.handle_update(fb, terms, {"callback_query": {"id": "x", "data": "s:4:0", "mess
 B.handle_update(fb, terms, {"callback_query": {"id": "x", "data": "p:4:0:1", "message": {"chat": {"id": 1, "type": "private"}, "message_id": 5}}}, state)
 B.handle_update(fb, terms, {"message": {"chat": {"id": 1, "type": "private"}, "text": "/search pressure"}}, state)
 B.handle_update(fb, terms, {"message": {"chat": {"id": 1, "type": "private"}, "text": "pressure"}}, state)
-# group chat must be ignored
-before = len(fb.calls)
-B.handle_update(fb, terms, {"message": {"chat": {"id": -100, "type": "group"}, "text": "/start"}}, state)
-B.handle_update(fb, terms, {"message": {"chat": {"id": -100, "type": "channel"}, "text": "/start"}}, state)
-assert len(fb.calls) == before, "group/channel message was answered"
+# ---- الجروبات: بنرد على المنشن والرد على البوت بس
+B.ALIASES.update(B.load_aliases())
+print("\naliases loaded:", len(B.ALIASES))
+
+fb.id = 777
+grp = {"id": -100999, "type": "supergroup"}
+
+
+def group_update(text, sender=42, is_bot=False, reply_to=None):
+    msg = {"message_id": 1, "date": 0, "chat": dict(grp),
+           "from": {"id": sender, "is_bot": is_bot}, "text": text}
+    if reply_to is not None:
+        msg["reply_to_message"] = reply_to
+    return {"update_id": 1, "message": msg}
+
+
+def run(update):
+    fb.calls.clear()
+    B.handle_update(fb, terms, update, {})
+    return list(fb.calls)
+
+
+def bot_reply():
+    return {"message_id": 5, "from": {"id": 777, "is_bot": True}, "text": "..."}
+
+
+def first_call(update):
+    calls = run(update)
+    return calls[0] if calls else None
+
+
+c = first_call(group_update("@MoONurseBot"))
+has_help = bool(c) and c[0] == "sendMessage" and "Mo_ohtadi" in c[1]["text"]
+
+c = first_call(group_update("/start@MoONurseBot"))
+group_start = bool(c) and c[0] == "sendMessage"
+
+c = first_call(group_update("يا MoO zzzz"))
+no_results = bool(c) and c[0] == "sendMessage" and "مفيش" in c[1]["text"]
+
+link_fallback = any(c[0] == "sendMessage" and "t.me/Mo_ohtadi/" in c[1]["text"]
+                    for c in run(group_update("يا MoO ضغط")))
+
+cases = [
+    ("group message without a mention is ignored", run(group_update("الملفات فين يا جماعة؟")) == []),
+    ("another bot's message is ignored", run(group_update("يا MoO اطفال", sender=9, is_bot=True)) == []),
+    ("channel message is ignored",
+     run({"message": {"chat": {"id": -1007777, "type": "channel"},
+                      "from": {"id": 42}, "text": "يا MoO اطفال"}}) == []),
+    ("reply to someone else is ignored",
+     run(group_update("اطفال", reply_to={"message_id": 4, "from": {"id": 43, "is_bot": False}})) == []),
+    ("vocative mention + keyword sends the file",
+     any(c[0] == "sendDocument" for c in run(group_update("يا MoO اطفال")))),
+    ("@mention + keyword sends the file",
+     any(c[0] == "sendDocument" for c in run(group_update("@MoONurseBot اطفال")))),
+    ("arabic keyword finds the english file name",
+     any(c[0] == "sendDocument" for c in run(group_update("يا MoO التهاب رئوي")))),
+    ("reply to the bot gets an answer",
+     any(c[0] == "sendDocument" for c in run(group_update("اطفال", reply_to=bot_reply())))),
+    ("bare mention gets the help line", has_help),
+    ("/start@bot in a group gets the help line", group_start),
+    ("/search@bot in a group works",
+     any(c[0] == "sendDocument" for c in run(group_update("/search@MoONurseBot اطفال")))),
+    ("keyword with no results answers honestly", no_results),
+    ("file without file_id falls back to the channel link", link_fallback),
+    ("private chat still answers /start",
+     any(c[0] == "sendMessage" for c in run({"message": {"chat": {"id": 1, "type": "private"},
+                                                        "from": {"id": 42}, "text": "/start"}}))),
+]
+for label, ok in cases:
+    print(("  ok   " if ok else "  FAIL ") + label)
+    if not ok:
+        problems.append("group: " + label)
 # ضغط زرار ملف: لازم يبعت الدوكيومنت نفسه بالـ file_id الصح
 tid = "4"
 sidx = 0
@@ -166,6 +234,5 @@ if not msgs or B.file_link(found[3]["id"]) not in msgs[0][1]["text"]:
     problems.append("link-only file did not fall back to the channel link")
 
 print("\ncallbacks exercised:", [c[0] for c in fb.calls])
-print("group/channel ignored: ok")
 
 print("\nPROBLEMS:", problems if problems else "none")

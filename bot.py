@@ -31,6 +31,8 @@ PAGE_SIZE = 8
 MAX_TEXT = 3800
 MAX_BUTTON = 60
 SEARCH_LIMIT = 8
+GROUP_RESULTS = 3
+ALIASES = {}
 
 _stop = False
 
@@ -46,6 +48,17 @@ def load_data():
     with open(os.path.join(here, "data.json"), "r", encoding="utf-8") as fh:
         raw = json.load(fh)
     return raw["terms"]
+
+
+def load_aliases():
+    """مرادفات إنجليزي لكلمات عربي (data/aliases.json) — اختياري."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    try:
+        with open(os.path.join(here, "data", "aliases.json"), "r", encoding="utf-8") as fh:
+            raw = json.load(fh)
+    except (OSError, ValueError):
+        return {}
+    return {normalize(k): v for k, v in raw.items() if v}
 
 
 def file_link(fid):
@@ -99,12 +112,35 @@ def normalize(text):
     return re.sub(r"\s+", " ", text).strip()
 
 
-def search_terms(terms, query):
+def query_variants(query):
+    """مجموعات كلمات نجرّبها: الكلمة زي ما هي، وكمان مرادفها الإنجليزي لو موجود."""
     needle = normalize(query)
     if not needle:
         return []
-    words = [w for w in needle.split(" ") if len(w) > 1] or [needle]
+    raw_words = needle.split(" ")
+    variants = [[w for w in raw_words if len(w) > 1] or [needle]]
+    alias = ALIASES.get(needle)
+    if alias:
+        variants.append([normalize(a) for a in alias])
+    else:
+        swapped = []
+        for word in raw_words:
+            al = ALIASES.get(word)
+            if al:
+                swapped.extend(normalize(a) for a in al)
+            else:
+                swapped.append(word)
+        if swapped != raw_words:
+            variants.append(swapped)
+    return variants
+
+
+def search_terms(terms, query):
+    variants = query_variants(query)
+    if not variants:
+        return []
     hits = []
+    seen = set()
     for tid in TERM_ORDER:
         term = terms.get(tid)
         if not term or term.get("coming_soon"):
@@ -113,7 +149,11 @@ def search_terms(terms, query):
             subj_norm = normalize(subject["name"])
             for fidx, item in enumerate(subject["files"]):
                 hay = subj_norm + " " + normalize(item["name"])
-                if all(w in hay for w in words):
+                if any(all(w in hay for w in words) for words in variants):
+                    key = (tid, sidx, fidx)
+                    if key in seen:
+                        continue
+                    seen.add(key)
                     hits.append((tid, sidx, fidx, subject["name"], item))
                     if len(hits) >= SEARCH_LIMIT * 4:
                         return hits
@@ -126,6 +166,7 @@ class Bot:
         self.token = token
         self.base = API_ROOT + token + "/"
         self.username = ""
+        self.id = 0
 
     def call(self, method, params=None, timeout=35):
         data = None
@@ -330,6 +371,107 @@ def is_private(message):
     return chat.get("type") == "private"
 
 
+def is_group(message):
+    chat = message.get("chat") or {}
+    return chat.get("type") in ("group", "supergroup")
+
+
+# ---------------------------------------------------------------- groups
+GROUP_HELP = ("أهلاً 👋 أنا MoO، بوت مذكرات قناة @Mo_ohtadi.\n"
+              "ابعت اسمي مع كلمة من اسم الملف أو المادة وأنا أبعتلك الملف هنا "
+              "(مثال: يا MoO التهاب رئوي).\n"
+              "ولو عايز تتفرج على كل حاجة: /start في الشات الخاص.")
+
+# أسماء البوت اللي بنعتبرها نداء ليه. "mo" لوحدها بنداء "يا" بس.
+_STRONG_NAMES = ("moonursebot", "moo", "موو", "مو", "امو", "أمو")
+_ALL_NAMES = _STRONG_NAMES + ("mo",)
+_EDGE = r"(?:^|[\s،,.:!؟?()\[\]«»\"'-])"
+_TAIL = r"(?=$|[\s،,.:!؟?()\[\]«»\"'-])"
+
+
+def _alt(names):
+    return "(?:" + "|".join(re.escape(n) for n in names) + ")"
+
+
+def is_mentioned(text, username):
+    """هل الرسالة بتنادي البوت؟ @username، أو «يا MoO»، أو الاسم لوحده كلمة."""
+    low = (text or "").lower()
+    if username and ("@" + username.lower()) in low:
+        return True
+    if re.search(_EDGE + r"يا\s+" + _alt(_ALL_NAMES) + _TAIL, low):
+        return True
+    return bool(re.search(_EDGE + _alt(_STRONG_NAMES) + _TAIL, low))
+
+
+def strip_addressing(text, username):
+    """شيل المنشن والنداء من الرسالة، ونرجّع الكلمة اللي فاضلة."""
+    out = text or ""
+    if username:
+        out = re.sub(r"@" + re.escape(username), " ", out, flags=re.I)
+    out = re.sub(_EDGE + r"يا\s+" + _alt(_ALL_NAMES) + _TAIL, " ", out, flags=re.I)
+    out = re.sub(r"^\s*" + _alt(_ALL_NAMES) + _TAIL, " ", out, flags=re.I)
+    out = re.sub(r"^\s*[،,.:!؟?]+\s*", "", out)
+    return re.sub(r"\s+", " ", out).strip()
+
+
+def group_send_item(bot, chat_id, tid, item):
+    """بيبعت الملف نفسه في الجروب لو معانا file_id، وإلا اللينك."""
+    file_id = item.get("file_id")
+    if file_id:
+        caption = "%s\n%s · %s" % (item["name"], TERM_TITLES.get(tid, ""), item["size"])
+        try:
+            bot.send_document(chat_id, file_id, caption)
+            return
+        except ApiError as exc:
+            print("group sendDocument failed for id %s: %s" % (item["id"], exc), flush=True)
+    bot.send(chat_id, "📄 <b>%s</b> — %s\n%s" % (
+        esc(item["name"]), esc(item["size"]), file_link(item["id"])))
+
+
+def group_reply(bot, terms, chat_id, query):
+    hits = search_terms(terms, query)[:GROUP_RESULTS]
+    if not hits:
+        bot.send(chat_id, ("مفيش نتائج لـ «%s».\n"
+                           "جرّب كلمة من اسم الملف أو المادة — عربي أو إنجليزي." % esc(query)))
+        return
+    if len(hits) > 1:
+        bot.send(chat_id, "🔍 لقيت %d ملف لـ «%s»:" % (len(hits), esc(query)))
+    for tid, sidx, fidx, sname, item in hits:
+        group_send_item(bot, chat_id, tid, item)
+
+
+def handle_group(bot, terms, message):
+    """في الجروبات: بنرد بس على المنشن أو الرد على رسالة من البوت."""
+    chat = message.get("chat") or {}
+    chat_id = chat.get("id")
+    sender = message.get("from") or {}
+    if sender.get("is_bot"):
+        return
+    text = (message.get("text") or "").strip()
+    replied = message.get("reply_to_message") or {}
+    replies_to_bot = bool(replied) and (replied.get("from") or {}).get("id") == bot.id
+    if not replies_to_bot and not is_mentioned(text, bot.username):
+        return
+
+    if text.startswith("/"):
+        head = text.split()[0]
+        command = head.split("@")[0].lower()
+        args = text[len(head):].strip()
+        if command in ("/start", "/menu", "/terms", "/help"):
+            bot.send(chat_id, GROUP_HELP)
+            return
+        if command != "/search":
+            return
+        query = args
+    else:
+        query = strip_addressing(text, bot.username)
+
+    if not query:
+        bot.send(chat_id, GROUP_HELP)
+        return
+    group_reply(bot, terms, chat_id, query)
+
+
 def handle_update(bot, terms, update, state):
     if "callback_query" in update:
         cb = update["callback_query"]
@@ -380,7 +522,12 @@ def handle_update(bot, terms, update, state):
         return
 
     message = update.get("message")
-    if not message or not is_private(message):
+    if not message:
+        return
+    if is_group(message):
+        handle_group(bot, terms, message)
+        return
+    if not is_private(message):
         return
     chat_id = message["chat"]["id"]
     text = (message.get("text") or "").strip()
@@ -425,7 +572,9 @@ def poll_forever(bot, terms, deadline):
     if not bot.username:
         me = bot.call("getMe")
         bot.username = me.get("username", "")
-        print("bot @%s (id %s) starting" % (bot.username, me.get("id")), flush=True)
+        bot.id = me.get("id", 0)
+        print("bot @%s (id %s) starting — build 2026-12-12: group mentions and replies"
+              % (bot.username, bot.id), flush=True)
     try:
         bot.call("deleteWebhook", {"drop_pending_updates": False})
     except ApiError as exc:
@@ -456,6 +605,9 @@ def poll_forever(bot, terms, deadline):
             stamp = (update.get("message") or {}).get("date") or \
                     ((update.get("callback_query") or {}).get("message") or {}).get("date") or 0
             if stamp and stamp < cutoff:
+                continue
+            # منردّش على منشنات قديمة في الجروبات: أول ما الجوب يبدأ الجروب ميتغرقش
+            if ((update.get("message") or {}).get("chat") or {}).get("type") in ("group", "supergroup"):
                 continue
             try:
                 handle_update(bot, terms, update, state)
@@ -516,6 +668,8 @@ def main():
         print("TELEGRAM_BOT_TOKEN is not set", flush=True)
         return 2
     terms = load_data()
+    ALIASES.update(load_aliases())
+    print("aliases: %d" % len(ALIASES), flush=True)
     total = sum(len(s["files"]) for t in terms.values() for s in t.get("subjects", []))
     print("loaded %d terms, %d files" % (len(terms), total), flush=True)
 
