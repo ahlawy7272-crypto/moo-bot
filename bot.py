@@ -9,6 +9,7 @@ import json
 import os
 import re
 import signal
+import subprocess
 import sys
 import time
 import traceback
@@ -33,6 +34,11 @@ MAX_BUTTON = 60
 SEARCH_LIMIT = 8
 GROUP_RESULTS = 3
 ALIASES = {}
+OFFSET_COMMIT_EVERY = 1200
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+STATE_DIR = os.path.join(BASE_DIR, "state")
+OFFSET_FILE = os.path.join(STATE_DIR, "offset.json")
 
 _stop = False
 
@@ -59,6 +65,56 @@ def load_aliases():
     except (OSError, ValueError):
         return {}
     return {normalize(k): v for k, v in raw.items() if v}
+
+
+# ---------------------------------------------------------------- offset
+def load_offset():
+    """الـ offset المحفوظ من التشغيل اللي فات، أو 0 لو مفيش."""
+    try:
+        with open(OFFSET_FILE, "r", encoding="utf-8") as fh:
+            return int(json.load(fh).get("offset") or 0)
+    except (OSError, ValueError, TypeError, AttributeError):
+        return 0
+
+
+def save_offset(offset):
+    try:
+        os.makedirs(STATE_DIR, exist_ok=True)
+        tmp = OFFSET_FILE + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as fh:
+            json.dump({"offset": int(offset),
+                       "saved_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}, fh)
+        os.replace(tmp, OFFSET_FILE)
+    except OSError as exc:
+        print("could not save offset: %s" % exc, flush=True)
+
+
+def commit_offset(reason=""):
+    """بيسجّل الـ offset في الريبو، عشان الجوب اللي بعده يكمّل من نفس المكان.
+    لو الـ push فشل، البوت بيكمّل شغل عادي — الـ offset المحلي يفضل صح."""
+    try:
+        subprocess.run(["git", "add", "state/offset.json"], cwd=BASE_DIR,
+                       capture_output=True, check=False)
+        if subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=BASE_DIR,
+                          capture_output=True, check=False).returncode == 0:
+            return False
+        message = "state: polling offset %d%s" % (load_offset(), (" " + reason) if reason else "")
+        subprocess.run(["git", "-c", "user.name=MoO bot",
+                        "-c", "user.email=41898282+github-actions[bot]@users.noreply.github.com",
+                        "commit", "-q", "-m", message], cwd=BASE_DIR,
+                       capture_output=True, check=False)
+        subprocess.run(["git", "pull", "--rebase", "--quiet"], cwd=BASE_DIR,
+                       capture_output=True, check=False)
+        push = subprocess.run(["git", "push", "-q"], cwd=BASE_DIR,
+                              capture_output=True, check=False)
+        if push.returncode != 0:
+            print("offset commit push failed: %s" % push.stderr.decode("utf-8", "replace")[:200], flush=True)
+            return False
+        print("saved offset to the repo (%s)" % reason, flush=True)
+        return True
+    except Exception as exc:
+        print("offset commit failed: %s" % exc, flush=True)
+        return False
 
 
 def file_link(fid):
@@ -193,23 +249,29 @@ class Bot:
         raise ApiError(code, err, payload)
 
     # -- convenience
-    def send(self, chat_id, text, keyboard=None):
+    def send(self, chat_id, text, keyboard=None, reply_to=None):
         params = {
             "chat_id": chat_id,
             "text": text,
             "parse_mode": "HTML",
             "link_preview_options": {"is_disabled": True},
         }
+        if reply_to:
+            params["reply_to_message_id"] = reply_to
+            params["allow_sending_without_reply"] = True
         if keyboard is not None:
             params["reply_markup"] = {"inline_keyboard": keyboard}
         return self.call("sendMessage", params)
 
-    def send_document(self, chat_id, file_id, caption):
+    def send_document(self, chat_id, file_id, caption, reply_to=None):
         params = {
             "chat_id": chat_id,
             "document": file_id,
             "caption": clip(caption, 1024),
         }
+        if reply_to:
+            params["reply_to_message_id"] = reply_to
+            params["allow_sending_without_reply"] = True
         return self.call("sendDocument", params, timeout=60)
 
     def edit(self, chat_id, message_id, text, keyboard=None):
@@ -378,8 +440,8 @@ def is_group(message):
 
 # ---------------------------------------------------------------- groups
 GROUP_HELP = ("أهلاً 👋 أنا MoO، بوت مذكرات قناة @Mo_ohtadi.\n"
-              "ابعت اسمي مع كلمة من اسم الملف أو المادة وأنا أبعتلك الملف هنا "
-              "(مثال: يا MoO التهاب رئوي).\n"
+              "نادِني «Instinct» أو «MoO» ومعاهم كلمة من اسم الملف أو المادة وأنا أبعتلك "
+              "الملف هنا (مثال: Instinct التهاب رئوي).\n"
               "ولو عايز تتفرج على كل حاجة: /start في الشات الخاص.")
 
 # أسماء البوت اللي بنعتبرها نداء ليه. "mo" لوحدها بنداء "يا" بس.
@@ -403,54 +465,76 @@ def is_mentioned(text, username):
     return bool(re.search(_EDGE + _alt(_STRONG_NAMES) + _TAIL, low))
 
 
+# اسم تاني بيتنادى بيه في الجروب: «Instinct» / «انستينكت»
+_TRIGGER_RE = r"(?:instinct\w*|[اإ]نستينكت|[اإ]نستنكت)"
+_TRIGGER_TOKENS = ("instinct", "انستينكت", "انستنكت")
+
+
+def has_trigger_word(text):
+    """هل الرسالة فيها «Instinct» أو «انستينكت»؟"""
+    for token in re.findall(r"\w+", normalize(text)):
+        if token in _TRIGGER_TOKENS or token.startswith("instinct"):
+            return True
+    return False
+
+
+def is_addressed(text, username):
+    """كل الطرق اللي بتخلّي البوت يرد: اسمه، أو اسم تاني، أو رد على رسالة منه."""
+    return is_mentioned(text, username) or has_trigger_word(text)
+
+
 def strip_addressing(text, username):
     """شيل المنشن والنداء من الرسالة، ونرجّع الكلمة اللي فاضلة."""
     out = text or ""
     if username:
         out = re.sub(r"@" + re.escape(username), " ", out, flags=re.I)
     out = re.sub(_EDGE + r"يا\s+" + _alt(_ALL_NAMES) + _TAIL, " ", out, flags=re.I)
+    out = re.sub(_EDGE + _TRIGGER_RE + _TAIL, " ", out, flags=re.I)
     out = re.sub(r"^\s*" + _alt(_ALL_NAMES) + _TAIL, " ", out, flags=re.I)
     out = re.sub(r"^\s*[،,.:!؟?]+\s*", "", out)
     return re.sub(r"\s+", " ", out).strip()
 
 
-def group_send_item(bot, chat_id, tid, item):
+def group_send_item(bot, chat_id, tid, item, reply_to=None):
     """بيبعت الملف نفسه في الجروب لو معانا file_id، وإلا اللينك."""
     file_id = item.get("file_id")
     if file_id:
         caption = "%s\n%s · %s" % (item["name"], TERM_TITLES.get(tid, ""), item["size"])
         try:
-            bot.send_document(chat_id, file_id, caption)
+            bot.send_document(chat_id, file_id, caption, reply_to=reply_to)
             return
         except ApiError as exc:
             print("group sendDocument failed for id %s: %s" % (item["id"], exc), flush=True)
     bot.send(chat_id, "📄 <b>%s</b> — %s\n%s" % (
-        esc(item["name"]), esc(item["size"]), file_link(item["id"])))
+        esc(item["name"]), esc(item["size"]), file_link(item["id"])), reply_to=reply_to)
 
 
-def group_reply(bot, terms, chat_id, query):
+def group_reply(bot, terms, chat_id, query, reply_to=None):
     hits = search_terms(terms, query)[:GROUP_RESULTS]
     if not hits:
         bot.send(chat_id, ("مفيش نتائج لـ «%s».\n"
-                           "جرّب كلمة من اسم الملف أو المادة — عربي أو إنجليزي." % esc(query)))
+                           "جرّب كلمة من اسم الملف أو المادة — عربي أو إنجليزي." % esc(query)),
+                 reply_to=reply_to)
         return
     if len(hits) > 1:
-        bot.send(chat_id, "🔍 لقيت %d ملف لـ «%s»:" % (len(hits), esc(query)))
+        bot.send(chat_id, "🔍 لقيت %d ملف لـ «%s»:" % (len(hits), esc(query)), reply_to=reply_to)
     for tid, sidx, fidx, sname, item in hits:
-        group_send_item(bot, chat_id, tid, item)
+        group_send_item(bot, chat_id, tid, item, reply_to=reply_to)
 
 
 def handle_group(bot, terms, message):
-    """في الجروبات: بنرد بس على المنشن أو الرد على رسالة من البوت."""
+    """في الجروبات: بنرد بس لما حد ينادي البوت، والرد بيروح كرد على الرسالة نفسها.
+    كل رسالة تانية بتتقرا في صمت ومابيتقالش عليها حاجة."""
     chat = message.get("chat") or {}
     chat_id = chat.get("id")
     sender = message.get("from") or {}
     if sender.get("is_bot"):
         return
     text = (message.get("text") or "").strip()
+    reply_to = message.get("message_id")
     replied = message.get("reply_to_message") or {}
     replies_to_bot = bool(replied) and (replied.get("from") or {}).get("id") == bot.id
-    if not replies_to_bot and not is_mentioned(text, bot.username):
+    if not replies_to_bot and not is_addressed(text, bot.username):
         return
 
     if text.startswith("/"):
@@ -458,7 +542,7 @@ def handle_group(bot, terms, message):
         command = head.split("@")[0].lower()
         args = text[len(head):].strip()
         if command in ("/start", "/menu", "/terms", "/help"):
-            bot.send(chat_id, GROUP_HELP)
+            bot.send(chat_id, GROUP_HELP, reply_to=reply_to)
             return
         if command != "/search":
             return
@@ -467,9 +551,9 @@ def handle_group(bot, terms, message):
         query = strip_addressing(text, bot.username)
 
     if not query:
-        bot.send(chat_id, GROUP_HELP)
+        bot.send(chat_id, GROUP_HELP, reply_to=reply_to)
         return
-    group_reply(bot, terms, chat_id, query)
+    group_reply(bot, terms, chat_id, query, reply_to=reply_to)
 
 
 def handle_update(bot, terms, update, state):
@@ -566,6 +650,57 @@ def handle_update(bot, terms, update, state):
     bot.send(chat_id, body, kb)
 
 
+def prime_backlog(bot, terms, state):
+    """أول تشغيل (مفيش offset محفوظ): بنرد على اللي اتبعت والبوت واقف (آخر 6 ساعات)."""
+    offset = 0
+    try:
+        pending = bot.call("getUpdates", {"offset": 0, "timeout": 0, "limit": 50,
+                                          "allowed_updates": ["message", "callback_query"]}) or []
+    except ApiError as exc:
+        print("priming getUpdates: %s" % exc, flush=True)
+        return 0
+    cutoff = time.time() - 6 * 3600
+    answered = 0
+    for update in pending:
+        offset = update["update_id"] + 1
+        stamp = (update.get("message") or {}).get("date") or \
+                ((update.get("callback_query") or {}).get("message") or {}).get("date") or 0
+        if stamp and stamp < cutoff:
+            continue
+        # منردّش على منشنات قديمة في الجروبات: أول ما الجوب يبدأ الجروب ميتغرقش
+        if ((update.get("message") or {}).get("chat") or {}).get("type") in ("group", "supergroup"):
+            continue
+        try:
+            handle_update(bot, terms, update, state)
+            answered += 1
+        except Exception:
+            print("backlog handler crash:\n%s" % traceback.format_exc(), flush=True)
+    print("answered %d message(s) sent while the bot was down" % answered, flush=True)
+    if offset:
+        save_offset(offset)
+    return offset
+
+
+def process_updates(bot, terms, updates, state, offset, retries):
+    """بيمشي على الدفعة بالترتيب. الـ offset مابيتقدّمش غير بعد ما الرد يتبعت،
+    فلو الإرسال فشل الرسالة بتيجي تاني في الـ poll اللي بعده."""
+    for update in updates:
+        uid = update["update_id"]
+        try:
+            handle_update(bot, terms, update, state)
+        except ApiError as exc:
+            retries[uid] = retries.get(uid, 0) + 1
+            print("handler api error on update %d (try %d): %s" % (uid, retries[uid], exc), flush=True)
+            if retries[uid] < 3:
+                return offset
+            print("giving up on update %d after %d tries" % (uid, retries[uid]), flush=True)
+        except Exception:
+            print("handler crash:\n%s" % traceback.format_exc(), flush=True)
+        offset = max(offset or 0, uid + 1)
+        save_offset(offset)
+    return offset
+
+
 def poll_forever(bot, terms, deadline):
     state = {}
     offset = None
@@ -588,39 +723,25 @@ def poll_forever(bot, terms, deadline):
     except ApiError as exc:
         print("setMyCommands: %s" % exc, flush=True)
 
-    # الإقلاع: بنرد على اللي اتبعت والبوت واقف (آخر 6 ساعات) بدل ما نرميه،
-    # وبنعدّي أي حاجة أقدم من كده عشان مانبعتش رسايل قديمة.
-    offset = 0
-    try:
-        pending = bot.call("getUpdates", {"offset": 0, "timeout": 0, "limit": 50,
-                                          "allowed_updates": ["message", "callback_query"]}) or []
-    except ApiError as exc:
-        print("priming getUpdates: %s" % exc, flush=True)
-        pending = []
-    if pending:
-        cutoff = time.time() - 6 * 3600
-        answered = 0
-        for update in pending:
-            offset = update["update_id"] + 1
-            stamp = (update.get("message") or {}).get("date") or \
-                    ((update.get("callback_query") or {}).get("message") or {}).get("date") or 0
-            if stamp and stamp < cutoff:
-                continue
-            # منردّش على منشنات قديمة في الجروبات: أول ما الجوب يبدأ الجروب ميتغرقش
-            if ((update.get("message") or {}).get("chat") or {}).get("type") in ("group", "supergroup"):
-                continue
-            try:
-                handle_update(bot, terms, update, state)
-                answered += 1
-            except Exception:
-                print("backlog handler crash:\n%s" % traceback.format_exc(), flush=True)
-        print("answered %d message(s) sent while the bot was down" % answered, flush=True)
+    # الـ offset محفوظ في state/offset.json وجوه الريبو: الجوب الجديد بيكمّل من
+    # نفس المكان بدل ما يعالج نفس الرسايل تاني. أول تشغيل بس هو اللي بيبدأ من 0.
+    offset = load_offset()
+    if offset:
+        print("resuming from saved offset %d" % offset, flush=True)
+    else:
+        offset = prime_backlog(bot, terms, state)
 
     idle_since = time.time()
+    last_commit = time.time()
+    retries = {}
     while not _stop:
         if time.time() > deadline:
             print("max runtime reached, exiting cleanly", flush=True)
+            commit_offset("at exit")
             return
+        if time.time() - last_commit > OFFSET_COMMIT_EVERY:
+            commit_offset("while running")
+            last_commit = time.time()
         try:
             updates = bot.call("getUpdates",
                                {"offset": offset, "timeout": 25,
@@ -638,19 +759,13 @@ def poll_forever(bot, terms, deadline):
             print("network error: %s: %s" % (type(exc).__name__, exc), flush=True)
             time.sleep(3)
             continue
-        for update in updates:
-            offset = max(offset or 0, update["update_id"] + 1)
-            try:
-                handle_update(bot, terms, update, state)
-            except ApiError as exc:
-                print("handler api error: %s" % exc, flush=True)
-            except Exception:
-                print("handler crash:\n%s" % traceback.format_exc(), flush=True)
+        offset = process_updates(bot, terms, updates, state, offset, retries)
         if updates:
             idle_since = time.time()
         elif time.time() - idle_since > 300:
             print("alive, polling, no new updates", flush=True)
             idle_since = time.time()
+    commit_offset("on stop")
     print("stop requested, exiting", flush=True)
 
 

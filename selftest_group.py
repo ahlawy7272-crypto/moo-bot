@@ -87,13 +87,17 @@ def main():
     print("  member-style message id:", posted.get("message_id"))
 
     bot.calls.clear()
-    B.handle_update(bot, terms, group_update(args.chat, member_text), {})
+    upd = group_update(args.chat, member_text)
+    B.handle_update(bot, terms, upd, {})
     remember()
     sent = [(m, p, r) for m, p, r in bot.calls if m in ("sendMessage", "sendDocument")]
     check("mention gets a reply", bool(sent),
           "%d رسالة اتبعتت: %s" % (len(sent), ", ".join(m for m, _, _ in sent)))
     check("the reply carries the file itself",
           any(m == "sendDocument" for m, _, _ in sent))
+    check("the reply is threaded on the member's message",
+          bool(sent) and all(p.get("reply_to_message_id") == upd["message"]["message_id"]
+                             for _, p, _ in sent))
     for method, params, _ in sent:
         if method == "sendDocument":
             print("  document caption:", (params.get("caption") or "").splitlines()[0])
@@ -122,6 +126,18 @@ def main():
     check("a bare mention gets the short intro", bool(texts))
     if texts:
         print("  intro:", texts[0].replace("\n", " / "))
+
+    # 5) النداء بالاسم التاني
+    bot.calls.clear()
+    B.handle_update(bot, terms, group_update(args.chat, "انستينكت التهاب رئوي"), {})
+    remember()
+    check("the other name (انستينكت) gets the file too",
+          any(m == "sendDocument" for m, _, _ in bot.calls))
+
+    # 6) كلام عادي فيه اسم المرض بس: ممنوع أي رد
+    bot.calls.clear()
+    B.handle_update(bot, terms, group_update(args.chat, "الالتهاب الرئوي في المحاضرة الرابعة"), {})
+    check("chatter with no name and no mention gets no reply", bot.calls == [])
 
     if args.keep:
         print("\nرسايل الاختبار سايبها في الشات:", made)

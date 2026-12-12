@@ -46,6 +46,20 @@ jobs:
           python -u bot.py --max-runtime $(( RUNTIME_MINUTES * 60 ))
           echo "bot stop: $(date -u +%FT%TZ)"
 
+      # الـ offset بيتسجّل في الريبو عشان الجوب اللي بعده يكمّل من نفس المكان
+      # ومفيش رسالة تتعالج مرتين
+      - name: Save the polling offset
+        if: always()
+        run: |
+          [ -f state/offset.json ] || { echo "no offset file"; exit 0; }
+          git config user.name "MoO bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add state/offset.json
+          if git diff --cached --quiet; then echo "offset unchanged"; exit 0; fi
+          git commit -m "state: polling offset $(date -u +%FT%TZ)"
+          git pull --rebase --quiet || true
+          git push
+
       # بيحافظ على الجدولة شغالة: GitHub بيوقف الـ schedule بعد 60 يوم من غير نشاط في الريبو
       - name: Keep the schedule alive
         if: always()

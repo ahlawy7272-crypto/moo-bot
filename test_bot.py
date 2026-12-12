@@ -106,12 +106,14 @@ class FakeBot:
     def call(self, method, params=None, timeout=35):
         self.calls.append((method, params))
         return True
-    def send(self, chat_id, text, keyboard=None):
-        return self.call("sendMessage", {"chat_id": chat_id, "text": text, "kb": keyboard})
+    def send(self, chat_id, text, keyboard=None, reply_to=None):
+        return self.call("sendMessage", {"chat_id": chat_id, "text": text, "kb": keyboard,
+                                        "reply_to_message_id": reply_to})
     def edit(self, chat_id, message_id, text, keyboard=None):
         return self.call("editMessageText", {"chat_id": chat_id, "message_id": message_id, "text": text, "kb": keyboard})
-    def send_document(self, chat_id, file_id, caption):
-        return self.call("sendDocument", {"chat_id": chat_id, "document": file_id, "caption": caption})
+    def send_document(self, chat_id, file_id, caption, reply_to=None):
+        return self.call("sendDocument", {"chat_id": chat_id, "document": file_id, "caption": caption,
+                                        "reply_to_message_id": reply_to})
 
 fb = FakeBot()
 state = {}
@@ -190,6 +192,57 @@ cases = [
      any(c[0] == "sendMessage" for c in run({"message": {"chat": {"id": 1, "type": "private"},
                                                         "from": {"id": 42}, "text": "/start"}}))),
 ]
+
+# ---- النداء باسم تاني: Instinct / انستينكت
+c = first_call(group_update("انستنكت"))
+trigger_alone = bool(c) and c[0] == "sendMessage"
+
+cases += [
+    ("Instinct + keyword sends the file",
+     any(c[0] == "sendDocument" for c in run(group_update("Instinct اطفال")))),
+    ("انستينكت + keyword sends the file",
+     any(c[0] == "sendDocument" for c in run(group_update("انستينكت اطفال")))),
+    ("انستنكت alone gets the intro", trigger_alone),
+    ("a message with neither name nor mention is ignored",
+     run(group_update("الالتهاب الرئوي في المحاضرة الرابعة")) == []),
+]
+
+# ---- الرد بيروح كرد على الرسالة نفسها
+calls = run(group_update("يا MoO اطفال"))
+cases.append(("group replies are sent as a reply to the message",
+              bool(calls) and all(c[1].get("reply_to_message_id") == 1 for c in calls)))
+
+# ---- الـ offset: بيتحفظ، ومابيتقدّمش لو الإرسال فشل
+import tempfile
+_saved_state = (B.STATE_DIR, B.OFFSET_FILE)
+B.STATE_DIR = tempfile.mkdtemp()
+B.OFFSET_FILE = os.path.join(B.STATE_DIR, "offset.json")
+B.save_offset(41)
+cases.append(("the offset survives a restart", B.load_offset() == 41))
+
+
+class FailingBot(FakeBot):
+    def __init__(self):
+        FakeBot.__init__(self)
+        self.fail = True
+        self.id = 777
+
+    def call(self, method, params=None, timeout=35):
+        if self.fail and method in ("sendMessage", "sendDocument"):
+            raise B.ApiError(400, "Bad Request: chat not found")
+        return FakeBot.call(self, method, params, timeout)
+
+
+fb2 = FailingBot()
+u = {"update_id": 500, "message": {"message_id": 9, "chat": dict(grp),
+                                    "from": {"id": 42, "is_bot": False}, "text": "يا MoO اطفال"}}
+cases.append(("a failed send does not advance the offset",
+              B.process_updates(fb2, terms, [u], {}, 100, {}) == 100))
+fb2.fail = False
+cases.append(("a confirmed send advances the offset past the update",
+              B.process_updates(fb2, terms, [u], {}, 100, {}) == 501))
+cases.append(("the offset is written to disk after the send", B.load_offset() == 501))
+B.STATE_DIR, B.OFFSET_FILE = _saved_state
 for label, ok in cases:
     print(("  ok   " if ok else "  FAIL ") + label)
     if not ok:
