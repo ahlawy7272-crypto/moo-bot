@@ -35,6 +35,8 @@ SEARCH_LIMIT = 8
 GROUP_RESULTS = 3
 ALIASES = {}
 GERMAN = {}
+SLICES = {}
+VIDEOS = {}
 OFFSET_COMMIT_EVERY = 1200
 # فاصل صغير بين تراكات الصوت عشان تليجرام ما يزعلش
 SEND_PAUSE = 0.45
@@ -68,6 +70,16 @@ def load_aliases():
     except (OSError, ValueError):
         return {}
     return {normalize(k): v for k, v in raw.items() if v}
+
+
+def load_json_data(name):
+    here = os.path.dirname(os.path.abspath(__file__))
+    try:
+        with open(os.path.join(here, "data", name), "r", encoding="utf-8") as fh:
+            raw = json.load(fh)
+    except (OSError, ValueError):
+        return {}
+    return raw if isinstance(raw, dict) else {}
 
 
 def load_german():
@@ -505,41 +517,68 @@ def view_de_lessons(level):
     return text, rows
 
 
+def lesson_slice(level, n, book):
+    """file_id لشريحة الدرس لو اتعملت (data/german_slices.json)."""
+    return (SLICES.get("%s:%d:%s" % (level, n, book)) or {}).get("file_id")
+
+
+def lesson_videos(level, n):
+    return ((VIDEOS.get("levels") or {}).get(level) or {}).get(str(n)) or []
+
+
 def view_de_lesson(level, n):
     lesson = de_lesson(level, n)
     if not lesson:
         return ("الليكسيون ده مش موجود.",
                 [[{"text": "🔙 رجوع", "callback_data": "dl:%s:0" % level}]])
-    lines = ["<b>%s · Lektion %d — %s</b>" % (level, lesson["n"], esc(lesson.get("title") or "")), ""]
+    title = "Lektion %d — %s" % (lesson["n"], lesson.get("title") or "")
+    lines = ["🇩🇪 <b>%s · %s</b>" % (level, esc(title)), ""]
+
+    # 1) صفحات الدرس
+    lines.append("<b>📘 صفحات الدرس</b>")
     if lesson.get("kb_pages"):
-        lines.append("📘 Kursbuch: ص %s" % lesson["kb_pages"])
+        lines.append("• Kursbuch: ص %s" % lesson["kb_pages"])
     if lesson.get("ab_pages"):
-        lines.append("📗 Arbeitsbuch: ص %s" % lesson["ab_pages"])
-    lines.append("📖 Glossar: فصل %s" % lesson.get("glossar_chapter"))
+        lines.append("• Arbeitsbuch: ص %s" % lesson["ab_pages"])
+    if not lesson.get("kb_pages"):
+        lines.append("• الصفحات لسه مش متسجّلة للمستوى ده")
+    lines.append("")
+
+    # 2) الصوتيات
+    lines.append("<b>🎧 الصوتيات</b>")
     for kind, name in (("kb", "Kursbuch"), ("ab", "Arbeitsbuch")):
-        label = lesson.get(kind + "_audio_label")
         ids = lesson.get(kind + "_audio") or []
-        missing = lesson.get(kind + "_audio_missing") or []
+        label = lesson.get(kind + "_audio_label")
         if not label:
             continue
         if not ids:
-            lines.append("🎧 %s: لسه مش مرفوع في الجروب" % name)
+            lines.append("• %s: لسه مش مرفوع في الجروب" % name)
             continue
-        extra = (" · ناقص %s" % ", ".join("%03d" % t for t in missing)) if missing else ""
-        lines.append("🎧 %s%s" % (label, extra))
-    if not lesson.get("kb_pages"):
-        lines.append("")
-        lines.append("<i>صفحات الـ %s لسه مش متسجّلة، فالكتب بتوصل كاملة والليكسيون مكتوب فوقها.</i>" % level)
+        missing = lesson.get(kind + "_audio_missing") or []
+        extra = (" · ناقص %d تراك مش مرفوعة" % len(missing)) if missing else ""
+        lines.append("• %s: %d تراك%s" % (name, len(ids), extra))
+    lines.append("")
+
+    # 3) فيديو الشرح
+    vids = lesson_videos(level, n)
+    lines.append("<b>🎬 شرح الفيديو</b>")
+    if vids:
+        lines.append("• %d %s على يوتيوب" % (len(vids), "محاضرة" if len(vids) == 1 else "محاضرات"))
+    elif level == "A2":
+        lines.append("• مفيش فيديو شرح لكل ليكسيون في A2 (فيه بلاي ليست عامة بس)")
+    else:
+        lines.append("• لسه مفيش فيديو للليكسيون ده")
+    lines.append("")
+
+    # 4) الجلوسار
+    lines.append("<b>📖 الجلوسار</b>")
+    lines.append("• ألماني–عربي · فصل %s" % lesson.get("glossar_chapter"))
 
     rows = []
-    kb_label = "📘 Kursbuch" + (" (ص %s)" % lesson["kb_pages"] if lesson.get("kb_pages") else "")
-    ab_label = "📗 Arbeitsbuch" + (" (ص %s)" % lesson["ab_pages"] if lesson.get("ab_pages") else "")
-    rows.append([{"text": kb_label, "callback_data": "dg:%s:%d:kb" % (level, lesson["n"])}])
-    rows.append([{"text": ab_label, "callback_data": "dg:%s:%d:ab" % (level, lesson["n"])}])
-    glossar = [{"text": "📖 Glossar ألماني–عربي", "callback_data": "dg:%s:%d:g" % (level, lesson["n"])}]
-    if de_level(level).get("glossar_en"):
-        glossar.append({"text": "🇬🇧 إنجليزي", "callback_data": "dg:%s:%d:ge" % (level, lesson["n"])})
-    rows.append(glossar)
+    kb_btn = "📘 Kursbuch" + (" · ص %s" % lesson["kb_pages"] if lesson.get("kb_pages") else "")
+    ab_btn = "📗 Arbeitsbuch" + (" · ص %s" % lesson["ab_pages"] if lesson.get("ab_pages") else "")
+    rows.append([{"text": kb_btn, "callback_data": "dg:%s:%d:sk" % (level, lesson["n"])},
+                 {"text": ab_btn, "callback_data": "dg:%s:%d:sa" % (level, lesson["n"])}])
     audio = []
     if lesson.get("kb_audio"):
         audio.append({"text": "🎧 كورسبوخ (%d)" % len(lesson["kb_audio"]),
@@ -549,6 +588,15 @@ def view_de_lesson(level, n):
                       "callback_data": "dg:%s:%d:aa" % (level, lesson["n"])})
     if audio:
         rows.append(audio)
+    if vids:
+        rows.append([{"text": "🎬 فيديو الشرح (%d)" % len(vids),
+                      "callback_data": "dg:%s:%d:v" % (level, lesson["n"])}])
+    glossar = [{"text": "📖 الجلوسار ألماني–عربي", "callback_data": "dg:%s:%d:g" % (level, lesson["n"])}]
+    if de_level(level).get("glossar_en"):
+        glossar.append({"text": "🇬🇧 إنجليزي", "callback_data": "dg:%s:%d:ge" % (level, lesson["n"])})
+    rows.append(glossar)
+    rows.append([{"text": "📚 الكتاب كامل: كورسبوخ", "callback_data": "dg:%s:%d:wk" % (level, lesson["n"])},
+                 {"text": "📚 الكتاب كامل: أربيتبوخ", "callback_data": "dg:%s:%d:wa" % (level, lesson["n"])}])
     rows.append([{"text": "🔙 رجوع للليكسيونات", "callback_data": "dl:%s:0" % level}])
     return "\n".join(lines), rows
 
@@ -598,16 +646,26 @@ def deliver_german(bot, chat_id, level, n, kind):
         return
     head = "%s · Lektion %d — %s" % (level, lesson["n"], lesson.get("title") or "")
 
-    if kind in ("kb", "ab"):
-        message_id = data.get(kind)
-        label = "Kursbuch" if kind == "kb" else "Arbeitsbuch"
+    if kind in ("sk", "sa", "kb", "ab", "wk", "wa"):
+        book = "kb" if kind in ("sk", "kb", "wk") else "ab"
+        message_id = data.get(book)
+        label = "Kursbuch" if book == "kb" else "Arbeitsbuch"
+        pages = lesson.get("kb_pages") if book == "kb" else lesson.get("ab_pages")
         if not message_id:
             bot.send(chat_id, "الكتاب ده مش موجود في الجروب.",
                      [[{"text": "🔙 رجوع", "callback_data": "dn:%s:%d" % (level, n)}]])
             return
-        pages = lesson.get("kb_pages") if kind == "kb" else lesson.get("ab_pages")
+        slice_id = lesson_slice(level, lesson["n"], book) if kind in ("sk", "sa") else None
         note = ("\nصفحات الليكسيون: %s" % pages) if pages else ""
-        bot.send(chat_id, "📄 <b>%s</b>\n%s%s" % (label, esc(head), note))
+        if slice_id:
+            try:
+                bot.send_document(chat_id, slice_id,
+                                  "%s · Lektion %d — %s%s" % (label, lesson["n"],
+                                                              lesson.get("title") or "", note))
+                return
+            except ApiError as exc:
+                print("slice send failed (%s): %s" % (slice_id, exc), flush=True)
+        bot.send(chat_id, "📄 <b>%s</b> — %s%s" % (label, esc(head), note))
         send_group_message(bot, chat_id, message_id, label)
         return
 
@@ -620,6 +678,18 @@ def deliver_german(bot, chat_id, level, n, kind):
         bot.send(chat_id, "📖 <b>Glossar</b> — %s\nكلمات فصل %s" % (
             esc(head), lesson.get("glossar_chapter")))
         send_group_message(bot, chat_id, message_id, "Glossar")
+        return
+
+    if kind == "v":
+        vids = lesson_videos(level, n)
+        if not vids:
+            bot.send(chat_id, "مفيش فيديو شرح للليكسيون ده.",
+                     [[{"text": "🔙 رجوع", "callback_data": "dn:%s:%d" % (level, n)}]])
+            return
+        rows = [[{"text": v["label"] or "فيديو", "url": v["url"]}] for v in vids]
+        rows.append([{"text": "🔙 رجوع للليكسيون", "callback_data": "dn:%s:%d" % (level, n)}])
+        bot.send(chat_id, "🎬 <b>شرح %s · Lektion %d</b>\n%s" % (
+            level, lesson["n"], esc(lesson.get("title") or "")), rows)
         return
 
     if kind in ("ka", "aa"):
@@ -1030,6 +1100,10 @@ def main():
     terms = load_data()
     ALIASES.update(load_aliases())
     GERMAN.update(load_german())
+    SLICES.update(load_json_data("german_slices.json"))
+    VIDEOS.update(load_json_data("german_videos.json"))
+    print("german slices: %d, video lessons: %d" % (
+        len(SLICES), sum(len(v) for v in (VIDEOS.get("levels") or {}).values())), flush=True)
     print("aliases: %d" % len(ALIASES), flush=True)
     print("german: %d levels, %d lessons" % (
         len(GERMAN.get("levels") or {}),

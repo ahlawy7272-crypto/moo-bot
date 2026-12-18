@@ -9,6 +9,8 @@ import bot as B
 terms = B.load_data()
 B.GERMAN.update(B.load_german())
 B.SEND_PAUSE = 0
+B.SLICES.update(B.load_json_data("german_slices.json"))
+B.VIDEOS.update(B.load_json_data("german_videos.json"))
 problems = []
 
 
@@ -30,6 +32,7 @@ class FakeBot:
     def __init__(self):
         self.sent = []
         self.copied = []
+        self.docs = []
         self.answered = []
 
     def send(self, chat_id, text, keyboard=None, reply_to=None):
@@ -37,6 +40,9 @@ class FakeBot:
 
     def copy(self, chat_id, from_chat_id, message_id):
         self.copied.append((from_chat_id, message_id))
+
+    def send_document(self, chat_id, file_id, caption, reply_to=None):
+        self.docs.append((file_id, caption))
 
     def call(self, method, params=None, timeout=35):
         if method == "answerCallbackQuery":
@@ -77,20 +83,23 @@ for level in B.GERMAN["levels_order"]:
                 if cd.startswith("dg:"):
                     _, lv, num, kind = cd.split(":")
                     assert lv == level and int(num) == lesson["n"], cd
-                    assert kind in ("kb", "ab", "g", "ge", "ka", "aa"), cd
+                    assert kind in ("sk", "sa", "wk", "wa", "g", "ge", "ka", "aa", "v"), cd
 
 for level in B.GERMAN["levels_order"]:
     data = B.GERMAN["levels"][level]
     for lesson in data["lessons"]:
-        for kind in ("kb", "ab", "g", "ge", "ka", "aa"):
+        for kind in ("sk", "sa", "wk", "wa", "g", "ge", "ka", "aa", "v"):
             bot = FakeBot()
             B.deliver_german(bot, 1, level, lesson["n"], kind)
-            if kind in ("kb", "ab"):
-                mid = data.get(kind)
-                if mid:
-                    assert bot.copied == [(B.GERMAN["group_id"], mid)], (level, lesson["n"], kind, bot.copied)
+            book = "kb" if kind in ("sk", "kb", "wk") else "ab"
+            if kind in ("sk", "sa"):
+                slice_id = B.lesson_slice(level, lesson["n"], book)
+                if slice_id:
+                    assert bot.docs and bot.docs[0][0] == slice_id, (level, lesson["n"], kind, bot.docs)
                 else:
-                    problems.append("%s/%d: %s has no message id" % (level, lesson["n"], kind))
+                    assert bot.copied == [(B.GERMAN["group_id"], data[book])], (level, lesson["n"], kind)
+            if kind in ("wk", "wa"):
+                assert bot.copied == [(B.GERMAN["group_id"], data[book])], (level, lesson["n"], kind, bot.copied)
             if kind in ("g", "ge"):
                 mid = data.get("glossar_ar" if kind == "g" else "glossar_en")
                 if mid:
@@ -100,6 +109,14 @@ for level in B.GERMAN["levels_order"]:
                 assert [m for _, m in bot.copied] == ids, (level, lesson["n"], kind)
                 if ids:
                     assert bot.sent, (level, lesson["n"], kind)
+            if kind == "v":
+                vids = B.lesson_videos(level, lesson["n"])
+                if vids:
+                    rows = bot.sent[-1][1]
+                    urls = [b.get("url") for r in rows for b in r if b.get("url")]
+                    assert urls == [v["url"] for v in vids], (level, lesson["n"], urls)
+                else:
+                    assert bot.sent and not bot.docs, (level, lesson["n"])
 
 ids = set()
 for level, data in B.GERMAN["levels"].items():
@@ -161,7 +178,7 @@ for text, kb in screens():
             for ans in b.answered:
                 if ans.get("text") == "حصل خطأ بسيط، جرّب تاني.":
                     problems.append("callback %r crashed" % cd)
-            if cd.startswith("dg:") and not b.copied and not b.sent:
+            if cd.startswith("dg:") and not b.copied and not b.sent and not b.docs:
                 problems.append("callback %r sent nothing" % cd)
 print("callbacks exercised:", len(seen))
 
