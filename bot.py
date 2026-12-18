@@ -809,7 +809,7 @@ def handle_update(bot, terms, update, state):
                 text, kb = ("لسه بنجهز المستوى ده 🌱\nأول ما يبقى جاهز هتلاقيه هنا.",
                             [[{"text": "🔙 رجوع", "callback_data": "de"}]])
             elif data.startswith("dl:"):
-                _, level = data.split(":")
+                level = data.split(":")[1]
                 text, kb = view_de_lessons(level)
             elif data.startswith("dn:"):
                 _, level, num = data.split(":")

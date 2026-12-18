@@ -134,5 +134,36 @@ B.handle_update(bot, terms, {"callback_query": {"id": "3", "data": "dg:A2:7:ka",
 assert not bot.copied and bot.sent, bot.sent
 assert "مش مرفوعة" in bot.sent[-1][0], bot.sent[-1][0]
 
+# ---- كل زرار في كل شاشة لازم يتنفّذ من غير أخطاء
+def screens():
+    yield B.view_main(terms)
+    yield B.view_home(terms)
+    yield B.view_de_levels()
+    for level in B.GERMAN["levels_order"]:
+        yield B.view_de_lessons(level)
+        for lesson in B.GERMAN["levels"][level]["lessons"]:
+            yield B.view_de_lesson(level, lesson["n"])
+
+seen = set()
+for text, kb in screens():
+    for row in kb or []:
+        for btn in row:
+            cd = btn.get("callback_data")
+            if not cd or cd in seen:
+                continue
+            seen.add(cd)
+            b = FakeBot()
+            B.handle_update(b, terms, {"callback_query": {"id": "x", "data": cd,
+                                                         "message": {"chat": {"id": 1, "type": "private"},
+                                                                     "message_id": 5}}}, {})
+            if not b.answered:
+                problems.append("callback %r was not answered" % cd)
+            for ans in b.answered:
+                if ans.get("text") == "حصل خطأ بسيط، جرّب تاني.":
+                    problems.append("callback %r crashed" % cd)
+            if cd.startswith("dg:") and not b.copied and not b.sent:
+                problems.append("callback %r sent nothing" % cd)
+print("callbacks exercised:", len(seen))
+
 print("\nPROBLEMS:", problems or "none")
 sys.exit(1 if problems else 0)
