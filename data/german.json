@@ -486,8 +486,8 @@
     {
      "n": 1,
      "title": "Und was machst du?",
-     "kb_pages": null,
-     "ab_pages": null,
+     "kb_pages": "8-17",
+     "ab_pages": "6-17",
      "glossar_chapter": 1,
      "kb_audio_label": "Kursbuch 1-001–007",
      "ab_audio_label": "Arbeitsbuch 1-001–010",
@@ -519,8 +519,8 @@
     {
      "n": 2,
      "title": "Nach der Schulzeit",
-     "kb_pages": null,
-     "ab_pages": null,
+     "kb_pages": "18-27",
+     "ab_pages": "18-29",
      "glossar_chapter": 2,
      "kb_audio_label": "Kursbuch 1-008–017",
      "ab_audio_label": "Arbeitsbuch 1-011–016",
@@ -550,8 +550,8 @@
     {
      "n": 3,
      "title": "Immer online?",
-     "kb_pages": null,
-     "ab_pages": null,
+     "kb_pages": "28-37",
+     "ab_pages": "30-41",
      "glossar_chapter": 3,
      "kb_audio_label": "Kursbuch 1-018–028",
      "ab_audio_label": "Arbeitsbuch 1-017–030",
@@ -590,8 +590,8 @@
     {
      "n": 4,
      "title": "Große und kleine Gefühle",
-     "kb_pages": null,
-     "ab_pages": null,
+     "kb_pages": "44-53",
+     "ab_pages": "46-57",
      "glossar_chapter": 4,
      "kb_audio_label": "Kursbuch 1-029–039",
      "ab_audio_label": "Arbeitsbuch 1-031–040",
@@ -626,8 +626,8 @@
     {
      "n": 5,
      "title": "Leben in der Stadt",
-     "kb_pages": null,
-     "ab_pages": null,
+     "kb_pages": "54-63",
+     "ab_pages": "58-69",
      "glossar_chapter": 5,
      "kb_audio_label": "Kursbuch 1-040–051",
      "ab_audio_label": "Arbeitsbuch 1-041–045",
@@ -658,8 +658,8 @@
     {
      "n": 6,
      "title": "Arbeitswelten",
-     "kb_pages": null,
-     "ab_pages": null,
+     "kb_pages": "64-73",
+     "ab_pages": "70-81",
      "glossar_chapter": 6,
      "kb_audio_label": "Kursbuch 1-052–063",
      "ab_audio_label": "Arbeitsbuch 1-046–068",
@@ -708,8 +708,8 @@
     {
      "n": 7,
      "title": "Ganz schön mobil",
-     "kb_pages": null,
-     "ab_pages": null,
+     "kb_pages": "80-89",
+     "ab_pages": "86-97",
      "glossar_chapter": 7,
      "kb_audio_label": "Kursbuch 2-001–009",
      "ab_audio_label": "Arbeitsbuch 2-001–009",
@@ -741,8 +741,8 @@
     {
      "n": 8,
      "title": "Gelernt ist gelernt!",
-     "kb_pages": null,
-     "ab_pages": null,
+     "kb_pages": "90-99",
+     "ab_pages": "98-109",
      "glossar_chapter": 8,
      "kb_audio_label": "Kursbuch 2-010–018",
      "ab_audio_label": "Arbeitsbuch 2-010–013",
@@ -769,8 +769,8 @@
     {
      "n": 9,
      "title": "Sportlich, sportlich",
-     "kb_pages": null,
-     "ab_pages": null,
+     "kb_pages": "100-109",
+     "ab_pages": "110-121",
      "glossar_chapter": 9,
      "kb_audio_label": "Kursbuch 2-019–029",
      "ab_audio_label": "Arbeitsbuch 2-014–025",
@@ -807,8 +807,8 @@
     {
      "n": 10,
      "title": "Zusammen leben",
-     "kb_pages": null,
-     "ab_pages": null,
+     "kb_pages": "116-125",
+     "ab_pages": "126-137",
      "glossar_chapter": 10,
      "kb_audio_label": "Kursbuch 2-030–041",
      "ab_audio_label": "Arbeitsbuch 2-026–032",
@@ -841,8 +841,8 @@
     {
      "n": 11,
      "title": "Wie die Zeit vergeht!",
-     "kb_pages": null,
-     "ab_pages": null,
+     "kb_pages": "126-135",
+     "ab_pages": "138-149",
      "glossar_chapter": 11,
      "kb_audio_label": "Kursbuch 2-042–046",
      "ab_audio_label": "Arbeitsbuch 2-033–038",
@@ -867,8 +867,8 @@
     {
      "n": 12,
      "title": "Gute Unterhaltung!",
-     "kb_pages": null,
-     "ab_pages": null,
+     "kb_pages": "136-145",
+     "ab_pages": "150-161",
      "glossar_chapter": 12,
      "kb_audio_label": "Kursbuch 2-047–059",
      "ab_audio_label": "Arbeitsbuch 2-039–049",
@@ -909,7 +909,7 @@
    "ab": 385,
    "glossar_ar": 8,
    "glossar_en": null,
-   "note": "عناوين الفصول ومدى تركات الصوت من ملفات Klett الرسمية."
+   "note": "عناوين الفصول ومدى تركات الصوت من ملفات Klett الرسمية، والصفحات من صفحة المحتويات في الكتابين."
   }
  }
 }

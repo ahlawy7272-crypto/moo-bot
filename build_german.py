@@ -55,6 +55,24 @@ A2_TITLES = [
     "Zusammen leben", "Wie die Zeit vergeht!", "Gute Unterhaltung!",
 ]
 
+# صفحات A2 من صفحة المحتويات في الكتابين نفسهم (كورسبوخ ص 6-9، أربيتبوخ ص 5-6).
+# الفصل بينتهي قبل صفحة الـ Plattform / Prüfungstraining اللي بعده.
+A2_PAGES = [
+    # n, kb_pages, ab_pages
+    (1,  "8-17",   "6-17"),
+    (2,  "18-27",  "18-29"),
+    (3,  "28-37",  "30-41"),
+    (4,  "44-53",  "46-57"),
+    (5,  "54-63",  "58-69"),
+    (6,  "64-73",  "70-81"),
+    (7,  "80-89",  "86-97"),
+    (8,  "90-99",  "98-109"),
+    (9,  "100-109","110-121"),
+    (10, "116-125","126-137"),
+    (11, "126-135","138-149"),
+    (12, "136-145","150-161"),
+]
+
 
 def load_inventory():
     with open(os.path.join(DATA, "german_inventory.json"), encoding="utf-8") as fh:
@@ -118,6 +136,7 @@ def build():
 
     # ---------- A2
     a2 = []
+    a2_pages = {n: (kb, ab) for n, kb, ab in A2_PAGES}
     for i, title in enumerate(A2_TITLES, 1):
         kbr = a2_audio["kb"].get(str(i))
         abr = a2_audio["ab"].get(str(i))
@@ -126,8 +145,8 @@ def build():
         a2.append({
             "n": i,
             "title": title,
-            "kb_pages": None,
-            "ab_pages": None,
+            "kb_pages": a2_pages[i][0],
+            "ab_pages": a2_pages[i][1],
             "glossar_chapter": i,
             "kb_audio_label": ("Kursbuch %d-%03d–%03d" % tuple(kbr)) if kbr else None,
             "ab_audio_label": ("Arbeitsbuch %d-%03d–%03d" % tuple(abr)) if abr else None,
@@ -143,7 +162,7 @@ def build():
         "ab": find(inventory, "Netzwerk neu A2 UB_240927_170707.pdf"),
         "glossar_ar": find(inventory, "NWn_A2_Glossar_Arabisch.pdf"),
         "glossar_en": None,
-        "note": "عناوين الفصول ومدى تركات الصوت من ملفات Klett الرسمية.",
+        "note": "عناوين الفصول ومدى تركات الصوت من ملفات Klett الرسمية، والصفحات من صفحة المحتويات في الكتابين.",
     }
 
     out = {
