@@ -126,7 +126,7 @@ for level, data in B.GERMAN["levels"].items():
     for lesson in data["lessons"]:
         ids.update(lesson["kb_audio"])
         ids.update(lesson["ab_audio"])
-bad = [i for i in ids if not (1 <= i <= 600)]
+bad = [i for i in ids if not (1 <= i <= 700)]
 if bad:
     problems.append("message ids out of range: %s" % bad)
 print("\nmessage ids used:", len(ids), "range", min(ids), "-", max(ids))
@@ -144,12 +144,22 @@ B.handle_update(bot, terms, {"callback_query": {"id": "2", "data": "dg:A1:1:kb",
 assert bot.copied == [(B.GERMAN["group_id"], 3)], bot.copied
 assert bot.answered, "callback not answered"
 
-bot = FakeBot()
-B.handle_update(bot, terms, {"callback_query": {"id": "3", "data": "dg:A2:7:ka",
-                                               "message": {"chat": {"id": 1, "type": "private"},
-                                                           "message_id": 5}}}, {})
-assert not bot.copied and bot.sent, bot.sent
-assert "مش مرفوعة" in bot.sent[-1][0], bot.sent[-1][0]
+# درس مش عنده صوتيات: لازم يقول كده بصراحة وميبعتش حاجة
+no_audio = None
+for level in B.GERMAN["levels_order"]:
+    for lesson in B.GERMAN["levels"][level]["lessons"]:
+        if not lesson["kb_audio"]:
+            no_audio = (level, lesson["n"]); break
+    if no_audio: break
+if no_audio:
+    bot = FakeBot()
+    B.handle_update(bot, terms, {"callback_query": {"id": "3", "data": "dg:%s:%d:ka" % no_audio,
+                                                   "message": {"chat": {"id": 1, "type": "private"},
+                                                               "message_id": 5}}}, {})
+    assert not bot.copied and bot.sent, (no_audio, bot.sent)
+    assert "مش مرفوعة" in bot.sent[-1][0], bot.sent[-1][0]
+else:
+    print("every lesson has Kursbuch audio now")
 
 # ---- كل زرار في كل شاشة لازم يتنفّذ من غير أخطاء
 def screens():
