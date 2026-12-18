@@ -541,12 +541,20 @@ def view_de_lesson(level, n):
 
     # 1) صفحات الدرس
     lines.append("<b>📘 صفحات الدرس</b>")
-    if lesson.get("kb_pages"):
-        lines.append("• Kursbuch: ص %s" % ltr_pages(lesson["kb_pages"]))
-    if lesson.get("ab_pages"):
-        lines.append("• Arbeitsbuch: ص %s" % ltr_pages(lesson["ab_pages"]))
-    if not lesson.get("kb_pages"):
-        lines.append("• الصفحات لسه مش متسجّلة للمستوى ده")
+    page_buttons = []
+    for book, label, icon, action in (("kb", "Kursbuch", "📘", "sk"),
+                                      ("ab", "Arbeitsbuch", "📗", "sa")):
+        if not lesson_slice(level, n, book):
+            continue
+        pages = lesson.get(book + "_pages")
+        detail = "ص %s" % ltr_pages(pages) if pages else "صفحات الدرس"
+        lines.append("• %s: %s" % (label, detail))
+        page_buttons.append({"text": "%s %s · %s" % (icon, label, detail),
+                             "callback_data": "dg:%s:%d:%s" % (level, n, action)})
+    if not page_buttons:
+        lines.append("صفحات الدرس لوحدها لسه مش متاحة. لو محتاج الكتاب كامل، هتلاقيه تحت.")
+    elif len(page_buttons) == 1:
+        lines.append("صفحات الكتاب التاني لسه مش متاحة لوحدها.")
     lines.append("")
 
     # 2) الصوتيات
@@ -579,11 +587,7 @@ def view_de_lesson(level, n):
     lines.append("<b>📖 الجلوسار</b>")
     lines.append("• ألماني–عربي · فصل %s" % lesson.get("glossar_chapter"))
 
-    rows = []
-    kb_btn = "📘 Kursbuch" + (" · ص %s" % ltr_pages(lesson["kb_pages"]) if lesson.get("kb_pages") else "")
-    ab_btn = "📗 Arbeitsbuch" + (" · ص %s" % ltr_pages(lesson["ab_pages"]) if lesson.get("ab_pages") else "")
-    rows.append([{"text": kb_btn, "callback_data": "dg:%s:%d:sk" % (level, lesson["n"])},
-                 {"text": ab_btn, "callback_data": "dg:%s:%d:sa" % (level, lesson["n"])}])
+    rows = [page_buttons] if page_buttons else []
     audio = []
     if lesson.get("kb_audio"):
         audio.append({"text": "🎧 كورسبوخ (%d)" % len(lesson["kb_audio"]),
@@ -653,25 +657,30 @@ def deliver_german(bot, chat_id, level, n, kind):
 
     if kind in ("sk", "sa", "kb", "ab", "wk", "wa"):
         book = "kb" if kind in ("sk", "kb", "wk") else "ab"
-        message_id = data.get(book)
         label = "Kursbuch" if book == "kb" else "Arbeitsbuch"
-        pages = lesson.get("kb_pages") if book == "kb" else lesson.get("ab_pages")
-        if not message_id:
-            bot.send(chat_id, "الكتاب ده مش موجود في الجروب.",
-                     [[{"text": "🔙 رجوع", "callback_data": "dn:%s:%d" % (level, n)}]])
-            return
-        slice_id = lesson_slice(level, lesson["n"], book) if kind in ("sk", "sa") else None
-        note = ("\nصفحات الليكسيون: %s" % ltr_pages(pages)) if pages else ""
-        if slice_id:
-            try:
-                bot.send_document(chat_id, slice_id,
-                                  "%s · Lektion %d — %s%s" % (label, lesson["n"],
-                                                              lesson.get("title") or "", note))
+        back = [[{"text": "🔙 رجوع للدرس", "callback_data": "dn:%s:%d" % (level, n)}]]
+        if kind in ("wk", "wa"):
+            message_id = data.get(book)
+            if not message_id:
+                bot.send(chat_id, "الكتاب الكامل مش موجود في الجروب.", back)
                 return
-            except ApiError as exc:
-                print("slice send failed (%s): %s" % (slice_id, exc), flush=True)
-        bot.send(chat_id, "📄 <b>%s</b> — %s%s" % (label, esc(head), note))
-        send_group_message(bot, chat_id, message_id, label)
+            bot.send(chat_id, "📚 <b>%s %s</b> · الكتاب كامل" % (label, level))
+            send_group_message(bot, chat_id, message_id, label)
+            return
+
+        # Older kb/ab buttons also showed page ranges; treat them as slice requests.
+        slice_id = lesson_slice(level, n, book)
+        if not slice_id:
+            bot.send(chat_id, "صفحات الدرس لوحدها لسه مش متاحة. زر الكتاب الكامل موجود في شاشة الدرس.", back)
+            return
+        pages = lesson.get(book + "_pages")
+        note = ("\nصفحات الليكسيون: %s" % ltr_pages(pages)) if pages else ""
+        try:
+            bot.send_document(chat_id, slice_id, "%s · %s%s" % (label, head, note))
+        except (ApiError, OSError, ValueError) as exc:
+            print("lesson slice delivery failed (%s, lesson %d, %s): %s" % (
+                level, n, book, type(exc).__name__), flush=True)
+            bot.send(chat_id, "مقدرتش أبعت صفحات الدرس دلوقتي. جرّب تاني بعد شوية.", back)
         return
 
     if kind in ("g", "ge"):

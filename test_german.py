@@ -94,16 +94,16 @@ for level in B.GERMAN["levels_order"]:
 for level in B.GERMAN["levels_order"]:
     data = B.GERMAN["levels"][level]
     for lesson in data["lessons"]:
-        for kind in ("sk", "sa", "wk", "wa", "g", "ge", "ka", "aa", "v"):
+        for kind in ("sk", "sa", "kb", "ab", "wk", "wa", "g", "ge", "ka", "aa", "v"):
             bot = FakeBot()
             B.deliver_german(bot, 1, level, lesson["n"], kind)
             book = "kb" if kind in ("sk", "kb", "wk") else "ab"
-            if kind in ("sk", "sa"):
+            if kind in ("sk", "sa", "kb", "ab"):
                 slice_id = B.lesson_slice(level, lesson["n"], book)
                 if slice_id:
                     assert bot.docs and bot.docs[0][0] == slice_id, (level, lesson["n"], kind, bot.docs)
                 else:
-                    assert bot.copied == [(B.GERMAN["group_id"], data[book])], (level, lesson["n"], kind)
+                    assert not bot.copied and not bot.docs and "لسه مش متاحة" in bot.sent[-1][0], (level, lesson["n"], kind)
             if kind in ("wk", "wa"):
                 assert bot.copied == [(B.GERMAN["group_id"], data[book])], (level, lesson["n"], kind, bot.copied)
             if kind in ("g", "ge"):
@@ -147,7 +147,7 @@ bot = FakeBot()
 B.handle_update(bot, terms, {"callback_query": {"from": {"id": 1}, "id": "2", "data": "dg:A1:1:kb",
                                                "message": {"chat": {"id": 1, "type": "private"},
                                                            "message_id": 5}}}, {})
-assert bot.copied == [(B.GERMAN["group_id"], 3)], bot.copied
+assert not bot.copied and bot.docs[0][0] == B.lesson_slice("A1", 1, "kb")
 assert bot.answered, "callback not answered"
 
 # درس مش عنده صوتيات: لازم يقول كده بصراحة وميبعتش حاجة
@@ -204,8 +204,28 @@ for page_range in ("8-17", "6-17"):
     assert isolated in lesson_text
     assert any(isolated in btn["text"] for row in lesson_buttons for btn in row)
 
+class FailedSliceBot(FakeBot):
+    def send_document(self, chat_id, file_id, caption, reply_to=None):
+        raise B.ApiError(400, "test slice send failure")
+
+for cd in ("sk", "sa", "kb", "ab"):
+    b = FailedSliceBot()
+    B.handle_update(b, terms, {"callback_query": {
+        "id": "failed", "from": {"id": 1}, "data": "dg:A1:1:" + cd,
+        "message": {"message_id": 5, "chat": {"id": 1, "type": "private"}},
+    }}, {})
+    assert not b.copied and not b.docs and "مقدرتش أبعت صفحات الدرس" in b.sent[-1][0]
+
+for n in range(1, 13):
+    text, buttons = B.view_de_lesson("A2", n)
+    actions = {btn.get("callback_data", "").split(":")[-1] for row in buttons for btn in row}
+    if not any(B.lesson_slice("A2", n, k) for k in ("kb", "ab")):
+        assert "صفحات الدرس لوحدها لسه مش متاحة" in text
+        assert not actions.intersection({"sk", "sa"})
+    assert {"wk", "wa"} <= actions
+
 for status in ("left", "kicked", "restricted", "error"):
-    for cd in ("de", "soon", "dl:A1:0", "dn:A1:1", "dg:A1:1:sk", "dg:A1:1:kb", "dg:A1:1:ka"):
+    for cd in ("de", "soon", "dl:A1:0", "dn:A1:1", "dg:A1:1:sk", "dg:A1:1:kb", "dg:A1:1:ka", "dg:A1:1:wk", "dg:A2:1:wa"):
         b = FakeBot(status)
         B.handle_update(b, terms, {"callback_query": {
             "id": "denied", "from": {"id": 1}, "data": cd,
