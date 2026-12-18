@@ -28,3 +28,6 @@ jobs:
 
       - name: Run the local test suite
         run: python3 test_bot.py
+
+      - name: Run the German section tests
+        run: python3 test_german.py
