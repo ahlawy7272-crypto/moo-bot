@@ -34,7 +34,10 @@ MAX_BUTTON = 60
 SEARCH_LIMIT = 8
 GROUP_RESULTS = 3
 ALIASES = {}
+GERMAN = {}
 OFFSET_COMMIT_EVERY = 1200
+# فاصل صغير بين تراكات الصوت عشان تليجرام ما يزعلش
+SEND_PAUSE = 0.45
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 STATE_DIR = os.path.join(BASE_DIR, "state")
@@ -65,6 +68,17 @@ def load_aliases():
     except (OSError, ValueError):
         return {}
     return {normalize(k): v for k, v in raw.items() if v}
+
+
+def load_german():
+    """قسم كورس الألماني (data/german.json) — من غير ما يوقف البوت لو الملف ناقص."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    try:
+        with open(os.path.join(here, "data", "german.json"), "r", encoding="utf-8") as fh:
+            raw = json.load(fh)
+    except (OSError, ValueError):
+        return {}
+    return raw if isinstance(raw, dict) else {}
 
 
 # ---------------------------------------------------------------- offset
@@ -274,6 +288,12 @@ class Bot:
             params["allow_sending_without_reply"] = True
         return self.call("sendDocument", params, timeout=60)
 
+    def copy(self, chat_id, from_chat_id, message_id):
+        """بينسخ رسالة من جروب الألماني زي ما هي — الملف نفسه، من غير رفع تاني."""
+        return self.call("copyMessage", {"chat_id": chat_id,
+                                         "from_chat_id": from_chat_id,
+                                         "message_id": message_id}, timeout=60)
+
     def edit(self, chat_id, message_id, text, keyboard=None):
         params = {
             "chat_id": chat_id,
@@ -296,8 +316,18 @@ class ApiError(Exception):
 
 
 # ---------------------------------------------------------------- views
-def view_home(terms):
+def view_main(terms):
+    """أول شاشة: التمريض ولا كورس الألماني."""
     text = ("أهلاً يا دكتور 👋\n"
+            "اختار تحب تفتح إيه:")
+    rows = [[{"text": "🩺 ترمات التمريض", "callback_data": "nurse"}]]
+    if GERMAN.get("levels"):
+        rows.append([{"text": "🇩🇪 كورس الألماني", "callback_data": "de"}])
+    return text, rows
+
+
+def view_home(terms):
+    text = ("🩺 <b>ترمات التمريض</b>\n"
             "دي كل مذكرات الكلية مرتبة بالترم والمادة.\n\n"
             "اختار الترم:")
     rows, row = [], []
@@ -313,6 +343,7 @@ def view_home(terms):
     if row:
         rows.append(row)
     rows.append([{"text": "🔍 بحث في الملفات", "callback_data": "search"}])
+    rows.append([{"text": "🔙 رجوع", "callback_data": "home"}])
     return text, rows
 
 
@@ -321,12 +352,12 @@ def view_term(terms, tid):
     title = TERM_TITLES.get(tid, "الترم " + tid)
     if not term:
         return ("معلش، الترم ده مش موجود.",
-                [[{"text": "🔙 رجوع", "callback_data": "home"}]])
+                [[{"text": "🔙 رجوع", "callback_data": "nurse"}]])
     if term.get("coming_soon"):
         text = ("⏳ <b>%s</b>\n"
                 "الملفات لسه مش مرفوعة على القناة.\n"
                 "هنضيفها هنا أول ما تنزل إن شاء الله." % title)
-        return text, [[{"text": "🔙 رجوع", "callback_data": "home"}]]
+        return text, [[{"text": "🔙 رجوع", "callback_data": "nurse"}]]
 
     total = sum(len(s["files"]) for s in term["subjects"])
     text = ("📘 <b>%s</b>\n"
@@ -336,7 +367,7 @@ def view_term(terms, tid):
     for idx, subject in enumerate(term["subjects"]):
         label = "%s (%d)" % (clip(subject["name"], 44), len(subject["files"]))
         rows.append([{"text": label, "callback_data": "s:%s:%d" % (tid, idx)}])
-    rows.append([{"text": "🔙 رجوع للترمات", "callback_data": "home"}])
+    rows.append([{"text": "🔙 رجوع للترمات", "callback_data": "nurse"}])
     return text, rows
 
 
@@ -380,14 +411,14 @@ def view_subject(terms, tid, sidx, page):
 def view_search_hint():
     return ("🔍 اكتب كلمة من اسم الملف أو المادة.\n"
             "مثال: <code>pressure</code> أو <code>اطفال</code>",
-            [[{"text": "🔙 رجوع", "callback_data": "home"}]])
+            [[{"text": "🔙 رجوع", "callback_data": "nurse"}]])
 
 
 def view_search(terms, query):
     hits = search_terms(terms, query)
     if not hits:
         return ("مفيش نتائج لـ «%s».\nجرّب كلمة تانية." % esc(query),
-                [[{"text": "🔙 رجوع", "callback_data": "home"}]])
+                [[{"text": "🔙 رجوع", "callback_data": "nurse"}]])
     hits = hits[:SEARCH_LIMIT]
     lines = ["🔍 <b>نتائج البحث:</b> «%s»" % esc(query), ""]
     rows = []
@@ -398,7 +429,7 @@ def view_search(terms, query):
     text = "\n".join(lines)
     if len(text) > MAX_TEXT:
         text = text[:MAX_TEXT] + "\n…"
-    rows.append([{"text": "🔙 رجوع", "callback_data": "home"}])
+    rows.append([{"text": "🔙 رجوع", "callback_data": "nurse"}])
     return text, rows
 
 
@@ -425,6 +456,199 @@ def deliver_file(bot, terms, chat_id, data):
              "📄 <b>%s</b>\n%s\n\n%s" % (esc(item["name"]), esc(item["size"]),
                                           file_link(item["id"])),
              [[{"text": "🏠 القائمة", "callback_data": "home"}]])
+
+
+# ---------------------------------------------------------------- german
+def de_level(level):
+    return (GERMAN.get("levels") or {}).get(level) or {}
+
+
+def de_lesson(level, n):
+    for lesson in de_level(level).get("lessons") or []:
+        if lesson.get("n") == n:
+            return lesson
+    return None
+
+
+def view_de_levels():
+    levels = GERMAN.get("levels") or {}
+    if not levels:
+        return ("قسم الألماني لسه مش متظبط.",
+                [[{"text": "🔙 رجوع", "callback_data": "home"}]])
+    text = ("🇩🇪 <b>كورس الألماني</b>\n"
+            "كل مستوى 12 ليكسيون: الكورسبوخ والأربيتبوخ والجلوسار وصوتيات الليكسيون.\n\n"
+            "اختار المستوى:")
+    rows = []
+    for level in GERMAN.get("levels_order") or list(levels):
+        if level in levels:
+            rows.append([{"text": "المستوى %s" % level, "callback_data": "dl:%s:0" % level}])
+    for level in GERMAN.get("coming_soon") or []:
+        rows.append([{"text": "%s — قريبًا" % level, "callback_data": "soon"}])
+    rows.append([{"text": "🔙 رجوع", "callback_data": "home"}])
+    return text, rows
+
+
+def view_de_lessons(level):
+    data = de_level(level)
+    lessons = data.get("lessons") or []
+    if not lessons:
+        return ("المستوى ده مش موجود دلوقتي.",
+                [[{"text": "🔙 رجوع", "callback_data": "de"}]])
+    rows = []
+    for lesson in lessons:
+        label = "Lektion %d · %s" % (lesson["n"], lesson.get("title") or "")
+        rows.append([{"text": clip(label, 60),
+                      "callback_data": "dn:%s:%d" % (level, lesson["n"])}])
+    rows.append([{"text": "🔙 رجوع للمستويات", "callback_data": "de"}])
+    text = ("<b>%s</b> · %d ليكسيون\n"
+            "دوس على الليكسيون تشوف كتبه وصوتياته." % (level, len(lessons)))
+    return text, rows
+
+
+def view_de_lesson(level, n):
+    lesson = de_lesson(level, n)
+    if not lesson:
+        return ("الليكسيون ده مش موجود.",
+                [[{"text": "🔙 رجوع", "callback_data": "dl:%s:0" % level}]])
+    lines = ["<b>%s · Lektion %d — %s</b>" % (level, lesson["n"], esc(lesson.get("title") or "")), ""]
+    if lesson.get("kb_pages"):
+        lines.append("📘 Kursbuch: ص %s" % lesson["kb_pages"])
+    if lesson.get("ab_pages"):
+        lines.append("📗 Arbeitsbuch: ص %s" % lesson["ab_pages"])
+    lines.append("📖 Glossar: فصل %s" % lesson.get("glossar_chapter"))
+    for kind, name in (("kb", "Kursbuch"), ("ab", "Arbeitsbuch")):
+        label = lesson.get(kind + "_audio_label")
+        ids = lesson.get(kind + "_audio") or []
+        missing = lesson.get(kind + "_audio_missing") or []
+        if not label:
+            continue
+        if not ids:
+            lines.append("🎧 %s: لسه مش مرفوع في الجروب" % name)
+            continue
+        extra = (" · ناقص %s" % ", ".join("%03d" % t for t in missing)) if missing else ""
+        lines.append("🎧 %s%s" % (label, extra))
+    if not lesson.get("kb_pages"):
+        lines.append("")
+        lines.append("<i>صفحات الـ %s لسه مش متسجّلة، فالكتب بتوصل كاملة والليكسيون مكتوب فوقها.</i>" % level)
+
+    rows = []
+    kb_label = "📘 Kursbuch" + (" (ص %s)" % lesson["kb_pages"] if lesson.get("kb_pages") else "")
+    ab_label = "📗 Arbeitsbuch" + (" (ص %s)" % lesson["ab_pages"] if lesson.get("ab_pages") else "")
+    rows.append([{"text": kb_label, "callback_data": "dg:%s:%d:kb" % (level, lesson["n"])}])
+    rows.append([{"text": ab_label, "callback_data": "dg:%s:%d:ab" % (level, lesson["n"])}])
+    glossar = [{"text": "📖 Glossar ألماني–عربي", "callback_data": "dg:%s:%d:g" % (level, lesson["n"])}]
+    if de_level(level).get("glossar_en"):
+        glossar.append({"text": "🇬🇧 إنجليزي", "callback_data": "dg:%s:%d:ge" % (level, lesson["n"])})
+    rows.append(glossar)
+    audio = []
+    if lesson.get("kb_audio"):
+        audio.append({"text": "🎧 كورسبوخ (%d)" % len(lesson["kb_audio"]),
+                      "callback_data": "dg:%s:%d:ka" % (level, lesson["n"])})
+    if lesson.get("ab_audio"):
+        audio.append({"text": "🎧 أربيتبوخ (%d)" % len(lesson["ab_audio"]),
+                      "callback_data": "dg:%s:%d:aa" % (level, lesson["n"])})
+    if audio:
+        rows.append(audio)
+    rows.append([{"text": "🔙 رجوع للليكسيونات", "callback_data": "dl:%s:0" % level}])
+    return "\n".join(lines), rows
+
+
+def copy_with_retry(bot, chat_id, message_id, tries=4):
+    """بينسخ رسالة، ولو تليجرام قال استنى (429) بنستنى ونحاول تاني."""
+    for attempt in range(tries):
+        try:
+            return bot.copy(chat_id, GERMAN.get("group_id"), message_id)
+        except ApiError as exc:
+            if exc.code == 429 and attempt + 1 < tries:
+                wait = 3
+                params = exc.payload.get("parameters") or {}
+                try:
+                    wait = int(params.get("retry_after") or wait)
+                except (TypeError, ValueError):
+                    pass
+                time.sleep(min(wait + 1, 30))
+                continue
+            raise
+    return None
+
+
+def send_group_message(bot, chat_id, message_id, label):
+    """بيبعت الملف من الجروب. لو تليجرام رفض، بنبعت اللينك بدله."""
+    try:
+        copy_with_retry(bot, chat_id, message_id)
+        return True
+    except ApiError as exc:
+        print("german copy failed (%s, message %s): %s" % (label, message_id, exc), flush=True)
+    except Exception as exc:
+        print("german copy crash (%s, message %s): %s" % (label, message_id, exc), flush=True)
+    bot.send(chat_id,
+             "📄 <b>%s</b>\nمقدرتش أبعته من الجروب دلوقتي، ده لينكه:\n"
+             "https://t.me/c/%s/%s" % (esc(label), GERMAN.get("group_id"), message_id),
+             [[{"text": "🏠 القائمة", "callback_data": "home"}]])
+    return False
+
+
+def deliver_german(bot, chat_id, level, n, kind):
+    """بينفّذ طلب من شاشة الليكسيون: كتاب، جلوسار، ولا صوتيات."""
+    data = de_level(level)
+    lesson = de_lesson(level, n)
+    if not data or not lesson:
+        bot.send(chat_id, "معلش، الليكسيون ده مش موجود.",
+                 [[{"text": "🔙 رجوع", "callback_data": "de"}]])
+        return
+    head = "%s · Lektion %d — %s" % (level, lesson["n"], lesson.get("title") or "")
+
+    if kind in ("kb", "ab"):
+        message_id = data.get(kind)
+        label = "Kursbuch" if kind == "kb" else "Arbeitsbuch"
+        if not message_id:
+            bot.send(chat_id, "الكتاب ده مش موجود في الجروب.",
+                     [[{"text": "🔙 رجوع", "callback_data": "dn:%s:%d" % (level, n)}]])
+            return
+        pages = lesson.get("kb_pages") if kind == "kb" else lesson.get("ab_pages")
+        note = ("\nصفحات الليكسيون: %s" % pages) if pages else ""
+        bot.send(chat_id, "📄 <b>%s</b>\n%s%s" % (label, esc(head), note))
+        send_group_message(bot, chat_id, message_id, label)
+        return
+
+    if kind in ("g", "ge"):
+        message_id = data.get("glossar_ar" if kind == "g" else "glossar_en")
+        if not message_id:
+            bot.send(chat_id, "الجلوسار ده مش موجود في الجروب.",
+                     [[{"text": "🔙 رجوع", "callback_data": "dn:%s:%d" % (level, n)}]])
+            return
+        bot.send(chat_id, "📖 <b>Glossar</b> — %s\nكلمات فصل %s" % (
+            esc(head), lesson.get("glossar_chapter")))
+        send_group_message(bot, chat_id, message_id, "Glossar")
+        return
+
+    if kind in ("ka", "aa"):
+        ids = lesson.get("kb_audio" if kind == "ka" else "ab_audio") or []
+        label = lesson.get("kb_audio_label" if kind == "ka" else "ab_audio_label") or ""
+        missing = lesson.get("kb_audio_missing" if kind == "ka" else "ab_audio_missing") or []
+        if not ids:
+            bot.send(chat_id,
+                     "🎧 صوتيات %s لليكسيون ده لسه مش مرفوعة في الجروب."
+                     % ("الكورسبوخ" if kind == "ka" else "الأربيتبوخ"),
+                     [[{"text": "🔙 رجوع", "callback_data": "dn:%s:%d" % (level, n)}]])
+            return
+        lines = ["🎧 <b>%s</b>" % esc(label), "%s" % esc(head),
+                 "هبعتلك %d تراك ورا بعض." % len(ids)]
+        if missing:
+            lines.append("⚠️ مش مرفوع في الجروب: %s" % ", ".join("%03d" % t for t in missing))
+        bot.send(chat_id, "\n".join(lines))
+        for message_id in ids:
+            try:
+                copy_with_retry(bot, chat_id, message_id)
+            except ApiError as exc:
+                print("audio copy failed (%s): %s" % (message_id, exc), flush=True)
+            except Exception as exc:
+                print("audio copy crash (%s): %s" % (message_id, exc), flush=True)
+            time.sleep(SEND_PAUSE)
+        return
+
+    bot.send(chat_id, "مش فاهم الطلب ده.",
+             [[{"text": "🔙 رجوع", "callback_data": "dn:%s:%d" % (level, n)}]])
 
 
 # ---------------------------------------------------------------- updates
@@ -576,7 +800,26 @@ def handle_update(bot, terms, update, state):
                 deliver_file(bot, terms, chat_id, data)
                 return
             if data == "home":
+                text, kb = view_main(terms)
+            elif data == "nurse":
                 text, kb = view_home(terms)
+            elif data == "de":
+                text, kb = view_de_levels()
+            elif data == "soon":
+                text, kb = ("لسه بنجهز المستوى ده 🌱\nأول ما يبقى جاهز هتلاقيه هنا.",
+                            [[{"text": "🔙 رجوع", "callback_data": "de"}]])
+            elif data.startswith("dl:"):
+                _, level = data.split(":")
+                text, kb = view_de_lessons(level)
+            elif data.startswith("dn:"):
+                _, level, num = data.split(":")
+                text, kb = view_de_lesson(level, int(num))
+            elif data.startswith("dg:"):
+                _, level, num, kind = data.split(":")
+                bot.call("answerCallbackQuery", {"callback_query_id": cb["id"],
+                                                 "text": "ثانية واحدة، بجهزه…"})
+                deliver_german(bot, chat_id, level, int(num), kind)
+                return
             elif data == "search":
                 text, kb = view_search_hint()
                 state[chat_id] = "search"
@@ -589,7 +832,7 @@ def handle_update(bot, terms, update, state):
                 _, tid, sidx, page = data.split(":")
                 text, kb = view_subject(terms, tid, int(sidx), int(page))
             else:
-                text, kb = view_home(terms)
+                text, kb = view_main(terms)
             bot.call("answerCallbackQuery", {"callback_query_id": cb["id"]})
             try:
                 bot.edit(chat_id, message_id, text, kb)
@@ -621,13 +864,15 @@ def handle_update(bot, terms, update, state):
         command = text.split()[0].split("@")[0].lower()
         args = text[len(text.split()[0]):].strip()
         if command in ("/start", "/menu", "/terms"):
-            body, kb = view_home(terms)
+            body, kb = view_main(terms)
             bot.send(chat_id, body, kb)
         elif command == "/help":
             bot.send(chat_id,
-                     "البوت بيعرض مذكرات الترمات من قناة @Mo_ohtadi.\n\n"
+                     "البوت فيه حاجتين:\n\n"
+                     "🩺 ترمات التمريض — مذكرات الكلية من قناة @Mo_ohtadi\n"
+                     "🇩🇪 كورس الألماني — A1 وA2: الكورسبوخ والأربيتبوخ والجلوسار وصوتيات كل ليكسيون\n\n"
                      "/start — القائمة الرئيسية\n"
-                     "/search كلمة — بحث في أسماء الملفات والمواد\n\n"
+                     "/search كلمة — بحث في ملفات التمريض\n\n"
                      "بيشتغل في الشات الخاص بس.",
                      [[{"text": "🏠 القائمة", "callback_data": "home"}]])
         elif command == "/search":
@@ -784,7 +1029,11 @@ def main():
         return 2
     terms = load_data()
     ALIASES.update(load_aliases())
+    GERMAN.update(load_german())
     print("aliases: %d" % len(ALIASES), flush=True)
+    print("german: %d levels, %d lessons" % (
+        len(GERMAN.get("levels") or {}),
+        sum(len(v.get("lessons") or []) for v in (GERMAN.get("levels") or {}).values())), flush=True)
     total = sum(len(s["files"]) for t in terms.values() for s in t.get("subjects", []))
     print("loaded %d terms, %d files" % (len(terms), total), flush=True)
 
