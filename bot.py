@@ -526,6 +526,11 @@ def lesson_videos(level, n):
     return ((VIDEOS.get("levels") or {}).get(level) or {}).get(str(n)) or []
 
 
+def ltr_pages(pages):
+    # Keep the start and end ordered in both right-to-left text and buttons.
+    return "\u2066%s\u2069" % pages
+
+
 def view_de_lesson(level, n):
     lesson = de_lesson(level, n)
     if not lesson:
@@ -537,9 +542,9 @@ def view_de_lesson(level, n):
     # 1) صفحات الدرس
     lines.append("<b>📘 صفحات الدرس</b>")
     if lesson.get("kb_pages"):
-        lines.append("• Kursbuch: ص %s" % lesson["kb_pages"])
+        lines.append("• Kursbuch: ص %s" % ltr_pages(lesson["kb_pages"]))
     if lesson.get("ab_pages"):
-        lines.append("• Arbeitsbuch: ص %s" % lesson["ab_pages"])
+        lines.append("• Arbeitsbuch: ص %s" % ltr_pages(lesson["ab_pages"]))
     if not lesson.get("kb_pages"):
         lines.append("• الصفحات لسه مش متسجّلة للمستوى ده")
     lines.append("")
@@ -575,8 +580,8 @@ def view_de_lesson(level, n):
     lines.append("• ألماني–عربي · فصل %s" % lesson.get("glossar_chapter"))
 
     rows = []
-    kb_btn = "📘 Kursbuch" + (" · ص %s" % lesson["kb_pages"] if lesson.get("kb_pages") else "")
-    ab_btn = "📗 Arbeitsbuch" + (" · ص %s" % lesson["ab_pages"] if lesson.get("ab_pages") else "")
+    kb_btn = "📘 Kursbuch" + (" · ص %s" % ltr_pages(lesson["kb_pages"]) if lesson.get("kb_pages") else "")
+    ab_btn = "📗 Arbeitsbuch" + (" · ص %s" % ltr_pages(lesson["ab_pages"]) if lesson.get("ab_pages") else "")
     rows.append([{"text": kb_btn, "callback_data": "dg:%s:%d:sk" % (level, lesson["n"])},
                  {"text": ab_btn, "callback_data": "dg:%s:%d:sa" % (level, lesson["n"])}])
     audio = []
@@ -656,7 +661,7 @@ def deliver_german(bot, chat_id, level, n, kind):
                      [[{"text": "🔙 رجوع", "callback_data": "dn:%s:%d" % (level, n)}]])
             return
         slice_id = lesson_slice(level, lesson["n"], book) if kind in ("sk", "sa") else None
-        note = ("\nصفحات الليكسيون: %s" % pages) if pages else ""
+        note = ("\nصفحات الليكسيون: %s" % ltr_pages(pages)) if pages else ""
         if slice_id:
             try:
                 bot.send_document(chat_id, slice_id,

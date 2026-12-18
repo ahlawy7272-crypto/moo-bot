@@ -198,6 +198,12 @@ for text, kb in screens():
                 problems.append("callback %r sent nothing" % cd)
 print("callbacks exercised:", len(seen))
 
+lesson_text, lesson_buttons = B.view_de_lesson("A1", 1)
+for page_range in ("8-17", "6-17"):
+    isolated = "\u2066%s\u2069" % page_range
+    assert isolated in lesson_text
+    assert any(isolated in btn["text"] for row in lesson_buttons for btn in row)
+
 for status in ("left", "kicked", "restricted", "error"):
     for cd in ("de", "soon", "dl:A1:0", "dn:A1:1", "dg:A1:1:sk", "dg:A1:1:kb", "dg:A1:1:ka"):
         b = FakeBot(status)
