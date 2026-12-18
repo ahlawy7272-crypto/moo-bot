@@ -850,6 +850,22 @@ def handle_group(bot, terms, message):
     group_reply(bot, terms, chat_id, query, reply_to=reply_to)
 
 
+def can_access_german(bot, chat_id, sender_id):
+    group_id = GERMAN.get("group_id")
+    if not group_id or not sender_id or sender_id != chat_id:
+        return False
+    try:
+        member = bot.call("getChatMember", {"chat_id": group_id,
+                                           "user_id": sender_id}, timeout=5)
+    except (ApiError, OSError, ValueError):
+        return False
+    if not isinstance(member, dict):
+        return False
+    status = member.get("status")
+    return status in ("creator", "administrator", "member") or (
+        status == "restricted" and member.get("is_member") is True)
+
+
 def handle_update(bot, terms, update, state):
     if "callback_query" in update:
         cb = update["callback_query"]
@@ -862,6 +878,13 @@ def handle_update(bot, terms, update, state):
         chat_id = chat["id"]
         message_id = message.get("message_id")
         try:
+            if data in ("de", "soon") or data.startswith(("dl:", "dn:", "dg:")):
+                if not can_access_german(bot, chat_id, (cb.get("from") or {}).get("id")):
+                    bot.call("answerCallbackQuery", {
+                        "callback_query_id": cb["id"], "show_alert": True,
+                        "text": "الكورس لأعضاء الجروب. لو أنت عضو، جرّب تاني بعد شوية.",
+                    })
+                    return
             if data == "noop":
                 bot.call("answerCallbackQuery", {"callback_query_id": cb["id"]})
                 return

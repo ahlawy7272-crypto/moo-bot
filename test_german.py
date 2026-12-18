@@ -29,7 +29,8 @@ def check(label, text, kb):
 
 
 class FakeBot:
-    def __init__(self):
+    def __init__(self, status="member"):
+        self.status = status
         self.sent = []
         self.copied = []
         self.docs = []
@@ -45,6 +46,11 @@ class FakeBot:
         self.docs.append((file_id, caption))
 
     def call(self, method, params=None, timeout=35):
+        if method == "getChatMember":
+            if self.status == "error":
+                raise B.ApiError(400, "membership unavailable")
+            assert params == {"chat_id": B.GERMAN["group_id"], "user_id": 1}
+            return {"status": self.status}
         if method == "answerCallbackQuery":
             self.answered.append(params)
         return {}
@@ -132,13 +138,13 @@ if bad:
 print("\nmessage ids used:", len(ids), "range", min(ids), "-", max(ids))
 
 bot = FakeBot()
-B.handle_update(bot, terms, {"callback_query": {"id": "1", "data": "de",
+B.handle_update(bot, terms, {"callback_query": {"from": {"id": 1}, "id": "1", "data": "de",
                                                "message": {"chat": {"id": 1, "type": "private"},
                                                            "message_id": 5}}}, {})
 assert bot.sent and "كورس الألماني" in bot.sent[-1][0], bot.sent
 
 bot = FakeBot()
-B.handle_update(bot, terms, {"callback_query": {"id": "2", "data": "dg:A1:1:kb",
+B.handle_update(bot, terms, {"callback_query": {"from": {"id": 1}, "id": "2", "data": "dg:A1:1:kb",
                                                "message": {"chat": {"id": 1, "type": "private"},
                                                            "message_id": 5}}}, {})
 assert bot.copied == [(B.GERMAN["group_id"], 3)], bot.copied
@@ -153,7 +159,7 @@ for level in B.GERMAN["levels_order"]:
     if no_audio: break
 if no_audio:
     bot = FakeBot()
-    B.handle_update(bot, terms, {"callback_query": {"id": "3", "data": "dg:%s:%d:ka" % no_audio,
+    B.handle_update(bot, terms, {"callback_query": {"from": {"id": 1}, "id": "3", "data": "dg:%s:%d:ka" % no_audio,
                                                    "message": {"chat": {"id": 1, "type": "private"},
                                                                "message_id": 5}}}, {})
     assert not bot.copied and bot.sent, (no_audio, bot.sent)
@@ -180,7 +186,7 @@ for text, kb in screens():
                 continue
             seen.add(cd)
             b = FakeBot()
-            B.handle_update(b, terms, {"callback_query": {"id": "x", "data": cd,
+            B.handle_update(b, terms, {"callback_query": {"from": {"id": 1}, "id": "x", "data": cd,
                                                          "message": {"chat": {"id": 1, "type": "private"},
                                                                      "message_id": 5}}}, {})
             if not b.answered:
@@ -191,6 +197,16 @@ for text, kb in screens():
             if cd.startswith("dg:") and not b.copied and not b.sent and not b.docs:
                 problems.append("callback %r sent nothing" % cd)
 print("callbacks exercised:", len(seen))
+
+for status in ("left", "kicked", "restricted", "error"):
+    for cd in ("de", "soon", "dl:A1:0", "dn:A1:1", "dg:A1:1:sk", "dg:A1:1:kb", "dg:A1:1:ka"):
+        b = FakeBot(status)
+        B.handle_update(b, terms, {"callback_query": {
+            "id": "denied", "from": {"id": 1}, "data": cd,
+            "message": {"message_id": 5, "chat": {"id": 1, "type": "private"}},
+        }}, {})
+        assert not (b.sent or b.copied or b.docs), (status, cd)
+        assert b.answered[0]["show_alert"] is True, (status, cd)
 
 print("\nPROBLEMS:", problems or "none")
 sys.exit(1 if problems else 0)
