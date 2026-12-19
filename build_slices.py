@@ -28,7 +28,6 @@ STORAGE_CHANNEL = "-1005673278001"
 
 
 def token():
-    for path in ("/home/sandbox/.vault/moo-988ef5/password",):
         if os.path.exists(path):
             return open(path).read().strip()
     raise SystemExit("no bot token")
