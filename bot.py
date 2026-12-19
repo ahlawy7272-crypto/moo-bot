@@ -497,7 +497,37 @@ def view_de_levels():
             rows.append([{"text": "المستوى %s" % level, "callback_data": "dl:%s:0" % level}])
     for level in GERMAN.get("coming_soon") or []:
         rows.append([{"text": "%s — قريبًا" % level, "callback_data": "soon"}])
+    rows.append([{"text": "📺 شرح إضافي | هير ناصر", "callback_data": "dgn"}])
     rows.append([{"text": "🔙 رجوع", "callback_data": "home"}])
+    return text, rows
+
+
+# قوائم يوتيوب تابعة لصاحب القناة نفسه، اتأكدنا من عنوانها وعدد فيديوهاتها.
+# كتاب Menschen (هويبر) مختلف عن Netzwerk neu، فمفيش ربط برقم الليكسيون.
+EXTRA_PLAYLISTS = [
+    ("Menschen A1.1", "13", "PLF1VogRxw6wU2Yo7f31LEaVk6TRwKgao-"),
+    ("Menschen A1.2", "15", "PLF1VogRxw6wWivbZwdBgyWBFORLM3t7FU"),
+    ("Menschen A2.1 · Kursbuch", "12", "PLF1VogRxw6wUB8k5fMDCssBuLozPrBsds"),
+    ("Menschen A2.1 · Grammatik", "13", "PLF1VogRxw6wVSwzrZl7eiTYHRUBD9Hh44"),
+    ("Menschen A2.2 · Kursbuch", "12", "PLF1VogRxw6wUx5ChgV95Rj7v92BpQARtD"),
+    ("Menschen A2.2 · Grammatik", "17", "PLF1VogRxw6wXeJfXrbJV_68HZUS8aMp3z"),
+]
+EXTRA_CHANNEL = "https://www.youtube.com/@herrnasserabdelshafy4887"
+
+
+def view_de_extra():
+    """قسم منفصل للشرح الإضافي: كتاب تاني، لينكات بس، مفيش ملفات."""
+    text = ("📺 <b>شرح إضافي | هير ناصر</b>\n\n"
+            "شرح بالعربي للألماني من قناة Herr Nasser Abd Elshafy، على كتاب "
+            "<b>Menschen</b> (هويبر) — كتاب مختلف عن Netzwerk neu اللي بنمشي عليه.\n"
+            "ده شرح زيادة، مش بديل لكتب الكورس، وترتيب الليكسيونات فيه مش زي ترتيبنا.\n\n"
+            "اختار القائمة اللي تفتحها على يوتيوب:")
+    rows = []
+    for label, count, pid in EXTRA_PLAYLISTS:
+        rows.append([{"text": "▶️ %s (%s فيديو)" % (label, count),
+                      "url": "https://www.youtube.com/playlist?list=%s" % pid}])
+    rows.append([{"text": "📺 القناة على يوتيوب", "url": EXTRA_CHANNEL}])
+    rows.append([{"text": "🔙 رجوع", "callback_data": "de"}])
     return text, rows
 
 
@@ -1085,7 +1115,7 @@ def handle_update(bot, terms, update, state):
         chat_id = chat["id"]
         message_id = message.get("message_id")
         try:
-            if data in ("de", "soon") or data.startswith(("dl:", "dn:", "dg:")):
+            if data in ("de", "soon", "dgn") or data.startswith(("dl:", "dn:", "dg:")):
                 if not can_access_german(bot, chat_id, (cb.get("from") or {}).get("id")):
                     bot.call("answerCallbackQuery", {
                         "callback_query_id": cb["id"], "show_alert": True,
@@ -1108,6 +1138,8 @@ def handle_update(bot, terms, update, state):
             elif data == "soon":
                 text, kb = ("لسه بنجهز المستوى ده 🌱\nأول ما يبقى جاهز هتلاقيه هنا.",
                             [[{"text": "🔙 رجوع", "callback_data": "de"}]])
+            elif data == "dgn":
+                text, kb = view_de_extra()
             elif data.startswith("dl:"):
                 level = data.split(":")[1]
                 text, kb = view_de_lessons(level)
