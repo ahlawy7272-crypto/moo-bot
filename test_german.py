@@ -370,5 +370,18 @@ _cb5b = [r[0].get("callback_data") for r in _lk5b if r[0].get("callback_data")]
 assert "dms:A1.1" in _cb5b and "dms:A1.2" in _cb5b, _cb5b
 check("dms:A1.2", _lt12, _lk12)
 
+# خطة دراسة A1: أصلها لـ Frau Hend، منسوبة، ومفيش فيها أرقام من عندنا
+B.MENSCHEN_ROADMAP.update(_j2.load(open('data/menschen_roadmap.json', encoding='utf-8')))
+_rt, _rk = B.view_ms_roadmap("A1.1")
+assert u"Frau Hend" in _rt, _rt
+assert u"مش ملفها" in _rt, _rt
+_urls_r = [b.get("url") for r in _rk for b in r if b.get("url")]
+assert "https://deutsch-mit-hend.com" in _urls_r, _urls_r
+assert "https://t.me/frauhendkanal" in _urls_r, _urls_r
+assert u"الأحد" in _rt and u"الدروس ١٣–١٦" in _rt, _rt
+check("msr:A1.1", _rt, _rk)
+_lvl_r, _kb_r = B.view_ms_level("A1.1")
+assert any(b.get("callback_data") == "msr:A1.1" for r in _kb_r for b in r), _kb_r
+
 print("\nPROBLEMS:", problems or "none")
 sys.exit(1 if problems else 0)

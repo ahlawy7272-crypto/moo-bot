@@ -39,6 +39,7 @@ SLICES = {}
 MENSCHEN_AUDIO = {}
 MENSCHEN_LESSONS = {}
 MENSCHEN_LEVELS = {}
+MENSCHEN_ROADMAP = {}
 VIDEOS = {}
 QUIZ = {}
 OFFSET_COMMIT_EVERY = 1200
@@ -648,6 +649,8 @@ def view_ms_level(level_code):
             marks.append("🎧")
         label = ("Lektion %d   %s" % (n, " ".join(marks))).strip()
         rows.append([{"text": label, "callback_data": "msl:%s:%d" % (level_code, n)}])
+    if MENSCHEN_ROADMAP:
+        rows.append([{"text": u"🗺 خطة دراسة A1 — إزاي تمشي في الدروس", "callback_data": "msr:%s" % level_code}])
     rows.append([{"text": "🔙 رجوع", "callback_data": "dgn"}])
     text = ("📚 <b>Menschen %s</b>\n\n"
             "%d ليكسيون. دوس على الليكسيون تفتح شاشتها: فيديو الشرح، وكتب الدرس، "
@@ -656,6 +659,48 @@ def view_ms_level(level_code):
     if ready and ready < len(lessons):
         text += "\n\nنزّلنا %d من %d ليكسيون لحد دلوقتي — الباقي بينزل درس درس." % (ready, len(lessons))
     return text, rows
+
+
+def view_ms_roadmap(level_code):
+    """خطة دراسة A1: اقتراح إيقاع من عندنا، بأرقام دروسنا، ومكتوب فيها إن الفكرة والترتيب الأصلي لـ Frau Hend."""
+    r = MENSCHEN_ROADMAP
+    if not r:
+        return (u"الخطة لسه مش محمّلة.",
+                [[{"text": u"🔙 رجوع", "callback_data": "dms:%s" % level_code}]])
+    cr = r.get("credit") or {}
+    rh = r.get("rhythm") or {}
+    lines = [u"🗺 <b>%s</b>" % r.get("title", u"خطة دراسة A1"), ""]
+    if cr.get("line"):
+        lines.append(u"📌 %s" % cr["line"])
+        lines.append("")
+    if rh.get("summary"):
+        lines.append(u"🗓 <b>الإيقاع</b>: %s" % rh["summary"])
+        for d in rh.get("days") or []:
+            lines.append(u"• <b>%s</b>: %s" % (d.get("day", ""), d.get("task", "")))
+        lines.append("")
+    stages = r.get("level_roadmap") or []
+    if stages:
+        lines.append(u"🎯 <b>المراحل</b>")
+        for st in stages:
+            lines.append(u"• %s: %s" % (st.get("stage", ""), st.get("focus", "")))
+        lines.append("")
+    signs = r.get("signs") or []
+    if signs:
+        lines.append(u"✅ <b>تعرف إنك ماشي كويس لما</b>")
+        for s in signs:
+            lines.append(u"• %s" % s)
+        if r.get("signs_note"):
+            lines.append(u"<i>%s</i>" % r["signs_note"])
+        lines.append("")
+    if r.get("limits"):
+        lines.append(u"ℹ️ %s" % r["limits"])
+    rows = []
+    if cr.get("site"):
+        rows.append([{"text": u"🌐 خطة Frau Hend الأصلية", "url": cr["site"]}])
+    if cr.get("channel"):
+        rows.append([{"text": u"📺 قناتها على تيليجرام", "url": cr["channel"]}])
+    rows.append([{"text": u"🔙 رجوع للليكسيونات", "callback_data": "dms:%s" % level_code}])
+    return "\n".join(lines), rows
 
 
 def view_ms_lesson(level_code, lesson_no):
@@ -1326,7 +1371,7 @@ def handle_update(bot, terms, update, state):
         chat_id = chat["id"]
         message_id = message.get("message_id")
         try:
-            if data in ("de", "de:nz", "de:ms", "soon", "dgn") or data.startswith(("dl:", "dn:", "dg:", "msa:", "msf:", "dmv:", "msl:", "msd:", "dms:")):
+            if data in ("de", "de:nz", "de:ms", "soon", "dgn") or data.startswith(("dl:", "dn:", "dg:", "msa:", "msf:", "dmv:", "msl:", "msd:", "dms:", "msr:")):
                 if not can_access_german(bot, chat_id, (cb.get("from") or {}).get("id")):
                     bot.call("answerCallbackQuery", {
                         "callback_query_id": cb["id"], "show_alert": True,
@@ -1359,6 +1404,8 @@ def handle_update(bot, terms, update, state):
                 text, kb = view_de_ms_videos(data.split(":")[1])
             elif data.startswith("dms:"):
                 text, kb = view_ms_level(data.split(":")[1])
+            elif data.startswith("msr:"):
+                text, kb = view_ms_roadmap(data.split(":")[1])
             elif data.startswith("msl:"):
                 _p = data.split(":")
                 text, kb = view_ms_lesson(_p[1], _p[2])
@@ -1617,6 +1664,7 @@ def main():
     _ms_lessons = load_json_data("menschen_lessons.json")
     MENSCHEN_LESSONS.update(_ms_lessons.get("lessons") or {})
     MENSCHEN_LEVELS.update(_ms_lessons.get("levels") or {})
+    MENSCHEN_ROADMAP.update(load_json_data("menschen_roadmap.json"))
     print("german slices: %d, video lessons: %d" % (
         len(SLICES), sum(len(v) for v in (VIDEOS.get("levels") or {}).values())), flush=True)
     print("aliases: %d" % len(ALIASES), flush=True)
