@@ -1,0 +1,157 @@
+{
+ "source": "MoO Storage (private) — uploaded 2026-12-19",
+ "lesson": "A1.1 L1",
+ "note": "ملفات منفصلة، مفيش ZIP. ملفات الدرس (PDF) لسه مش موجودة.",
+ "tracks": {
+  "A1.1:L1:kb:1.02": {
+   "name": "kb_track_02.mp3",
+   "file_id": "CQACAgQAAyEGAAMBUidaMQACAgRrJnF1oG0chFjE6uyLdONj48TX6QACIiQAAvA8OVH7f-A8Dvv77j0E",
+   "size": 2118263,
+   "cue": "1.02",
+   "page": 9,
+   "exercise": "1",
+   "message_id": 516,
+   "media_type": "audio"
+  },
+  "A1.1:L1:ab:1.02": {
+   "name": "ab_track_02.mp3",
+   "file_id": "CQACAgQAAyEGAAMBUidaMQACAgVrJnF7tyleu6hTX_H77quDyZWArwACIyQAAvA8OVF9jUbOt8ho9j0E",
+   "size": 1551771,
+   "cue": "1.02",
+   "page": 11,
+   "exercise": "14",
+   "message_id": 517,
+   "media_type": "audio"
+  },
+  "A1.1:L1:ab:1.03": {
+   "name": "ab_track_03.mp3",
+   "file_id": "CQACAgQAAyEGAAMBUidaMQACAgZrJnF9EgLMhAjlkC2Mav2LFLmqCgACJCQAAvA8OVF_KIJDrVcohT0E",
+   "size": 611780,
+   "cue": "1.03",
+   "page": 9,
+   "exercise": "2, cue range 1.03–1.05",
+   "message_id": 518,
+   "media_type": "audio"
+  },
+  "A1.1:L1:ab:1.04": {
+   "name": "ab_track_04.mp3",
+   "file_id": "CQACAgQAAyEGAAMBUidaMQACAgdrJnF-7rE31CClMqtFmFt5pOtLzQACJSQAAvA8OVGIMimNbb2IGT0E",
+   "size": 284936,
+   "cue": "1.04",
+   "page": 9,
+   "exercise": "2, cue range 1.03–1.05",
+   "message_id": 519,
+   "media_type": "audio"
+  },
+  "A1.1:L1:ab:1.05": {
+   "name": "ab_track_05.mp3",
+   "file_id": "CQACAgQAAyEGAAMBUidaMQACAghrJnGI8S4yMXV5b0Mlnl663_evgAACJiQAAvA8OVHWj9Fi8YzNED0E",
+   "size": 534458,
+   "cue": "1.05",
+   "page": 9,
+   "exercise": "2, cue range 1.03–1.05",
+   "message_id": 520,
+   "media_type": "audio"
+  },
+  "A1.1:L1:ab:1.06": {
+   "name": "ab_track_06.mp3",
+   "file_id": "CQACAgQAAyEGAAMBUidaMQACAglrJnGKf3XtVir3BGlhA9K41Py6_gACJyQAAvA8OVHCC5TgGUejij0E",
+   "size": 249828,
+   "cue": "1.06",
+   "page": 9,
+   "exercise": "Training: Aussprache, exercise 1",
+   "message_id": 521,
+   "media_type": "audio"
+  },
+  "A1.1:L1:ab:1.07": {
+   "name": "ab_track_07.mp3",
+   "file_id": "CQACAgQAAyEGAAMBUidaMQACAgprJnGMjwqZc0oZKx5PWtoD3jd_NwACKCQAAvA8OVFHQ3pjqxxHAAE9BA",
+   "size": 210122,
+   "cue": "1.07",
+   "page": 9,
+   "exercise": "Training: Aussprache, exercise 3",
+   "message_id": 522,
+   "media_type": "audio"
+  },
+  "A1.1:L1:kb:1.10": {
+   "name": "kb_track_03.mp3",
+   "file_id": "CQACAgQAAyEGAAMBUidaMQACAgtrJnGbw6PJ1JcbqWzZv9kmLP8edQACKSQAAvA8OVFM6Z6JmKHXEj0E",
+   "size": 401704,
+   "cue": "1.10",
+   "page": 12,
+   "exercise": "10",
+   "message_id": 523,
+   "media_type": "audio"
+  },
+  "A1.1:L1:kb:1.03": {
+   "name": "kb_track_04.mp3",
+   "file_id": "CQACAgQAAyEGAAMBUidaMQACAgxrJnGc56tUmmUooVBQPoQfo7rE6gACKiQAAvA8OVHLKsKyKHMeHz0E",
+   "size": 740251,
+   "cue": "1.03",
+   "page": 9,
+   "exercise": "2a",
+   "message_id": 524,
+   "media_type": "audio"
+  },
+  "A1.1:L1:kb:1.04": {
+   "name": "kb_track_05.mp3",
+   "file_id": "CQACAgQAAyEGAAMBUidaMQACAg1rJnGeecTpjRvBmpCwdLYzD1KvlwACKyQAAvA8OVGHi-lJh6Ygaj0E",
+   "size": 713920,
+   "cue": "1.04",
+   "page": 10,
+   "exercise": "3",
+   "message_id": 525,
+   "media_type": "audio"
+  },
+  "A1.1:L1:kb:1.05": {
+   "name": "kb_track_06.mp3",
+   "file_id": "CQACAgQAAyEGAAMBUidaMQACAg5rJnGgWNpTHeQ3ztiMCrFeDR-tdQACLCQAAvA8OVGjqb2NGetUVj0E",
+   "size": 2358171,
+   "cue": "1.05",
+   "page": 10,
+   "exercise": "4",
+   "message_id": 526,
+   "media_type": "audio"
+  },
+  "A1.1:L1:kb:1.06": {
+   "name": "kb_track_07.mp3",
+   "file_id": "CQACAgQAAyEGAAMBUidaMQACAg9rJnGirAn8toruGQ4khXIHtdR5nAACLSQAAvA8OVEgTyWIsxN1HD0E",
+   "size": 987265,
+   "cue": "1.06",
+   "page": 10,
+   "exercise": "5",
+   "message_id": 527,
+   "media_type": "audio"
+  },
+  "A1.1:L1:kb:1.07": {
+   "name": "kb_track_08.mp3",
+   "file_id": "CQACAgQAAyEGAAMBUidaMQACAhBrJnGkjKhmjar280PhHDCsVFIqDQACLiQAAvA8OVEXeCZLBRj61D0E",
+   "size": 533780,
+   "cue": "1.07",
+   "page": 11,
+   "exercise": "6c",
+   "message_id": 528,
+   "media_type": "audio"
+  },
+  "A1.1:L1:kb:1.08": {
+   "name": "kb_track_09.mp3",
+   "file_id": "CQACAgQAAyEGAAMBUidaMQACAhFrJnGubuh5rlsFqW6ImtU810MtpAACLyQAAvA8OVEsOXHTyVALoz0E",
+   "size": 255001,
+   "cue": "1.08",
+   "page": 11,
+   "exercise": "7",
+   "message_id": 529,
+   "media_type": "audio"
+  },
+  "A1.1:L1:kb:1.09": {
+   "name": "kb_track_10.mp3",
+   "file_id": "CQACAgQAAyEGAAMBUidaMQACAhJrJnHl4Ue2jeF7ft9_iEDXY5sn4wACMCQAAvA8OVEv-DYUpXJ2kj0E",
+   "size": 1863308,
+   "cue": "1.09",
+   "page": 12,
+   "exercise": "9a",
+   "message_id": 530,
+   "media_type": "audio"
+  }
+ }
+}

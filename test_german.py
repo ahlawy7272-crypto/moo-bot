@@ -266,5 +266,19 @@ for status in ("left", "kicked", "restricted", "error"):
         assert not (b.sent or b.copied or b.docs), (status, cd)
         assert b.answered[0]["show_alert"] is True, (status, cd)
 
+
+# صوتيات Menschen A1.1 الدرس الأول: 15 ملف منفصل، مفيش ZIP
+import json as _json
+_ms = _json.load(open('data/menschen_audio.json', encoding='utf-8'))["tracks"]
+B.MENSCHEN_AUDIO.update(_ms)
+assert len(_ms) == 15, len(_ms)
+assert all(not v["name"].endswith(".zip") for v in _ms.values()), "no zip allowed"
+_at, _ak = B.view_ms_audio("A1.1:L1")
+assert "9 تراك" in _at and "6 تراك" in _at, _at
+_msf = [r[0]["callback_data"] for r in _ak if r[0].get("callback_data", "").startswith("msf:")]
+assert len(_msf) == 15 and len(set(_msf)) == 15, _msf
+_lt, _lk = B.view_de_extra()
+assert any("صوتيات الدرس الأول" in r[0].get("text", "") for r in _lk), _lk
+
 print("\nPROBLEMS:", problems or "none")
 sys.exit(1 if problems else 0)

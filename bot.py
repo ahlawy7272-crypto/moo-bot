@@ -36,6 +36,7 @@ GROUP_RESULTS = 3
 ALIASES = {}
 GERMAN = {}
 SLICES = {}
+MENSCHEN_AUDIO = {}
 VIDEOS = {}
 QUIZ = {}
 OFFSET_COMMIT_EVERY = 1200
@@ -301,6 +302,17 @@ class Bot:
             params["allow_sending_without_reply"] = True
         return self.call("sendDocument", params, timeout=60)
 
+    def send_audio(self, chat_id, file_id, caption, reply_to=None):
+        params = {
+            "chat_id": chat_id,
+            "audio": file_id,
+            "caption": clip(caption, 1024),
+        }
+        if reply_to:
+            params["reply_to_message_id"] = reply_to
+            params["allow_sending_without_reply"] = True
+        return self.call("sendAudio", params, timeout=60)
+
     def copy(self, chat_id, from_chat_id, message_id):
         """بينسخ رسالة من جروب الألماني زي ما هي — الملف نفسه، من غير رفع تاني."""
         return self.call("copyMessage", {"chat_id": chat_id,
@@ -526,6 +538,47 @@ EXTRA_PLAYLISTS = [
 EXTRA_CHANNEL = "https://www.youtube.com/@herrnasserabdelshafy4887"
 
 
+def ms_audio_keys(lesson_key):
+    """مفاتيح تراكات درس واحد من Menschen (زي A1.1:L1)."""
+    return [k for k in MENSCHEN_AUDIO if k.startswith(lesson_key + ":")]
+
+
+def view_ms_audio(lesson_key):
+    """صوتيات درس واحد كملفات منفصلة — مفيش ZIP، وملفات الـPDF لسه مش موجودة."""
+    keys = ms_audio_keys(lesson_key)
+    if not keys:
+        return ("لسه مفيش صوتيات متأكدة للدرس ده.",
+                [[{"text": "🔙 رجوع", "callback_data": "dgn"}]])
+    kb = [k for k in keys if ":kb:" in k]
+    ab = [k for k in keys if ":ab:" in k]
+    parts = lesson_key.split(":")
+    text = ("🎧 <b>صوتيات Menschen %s · %s</b>\n\n"
+            "كورسبوخ: %d تراك · أربيتبوخ: %d تراك.\n"
+            "كل زرار بيبعت تراك واحد بس. ملفات الدرس (PDF) لسه مش موجودة، "
+            "والدرس مش مكتمل من غيرها." % (parts[0], parts[1], len(kb), len(ab)))
+    rows = []
+    for k in sorted(kb, key=lambda x: MENSCHEN_AUDIO[x]["cue"]):
+        rows.append([{"text": "▶️ KB · cue %s · ص %s" % (MENSCHEN_AUDIO[k]["cue"], MENSCHEN_AUDIO[k]["page"]),
+                      "callback_data": "msf:" + k}])
+    for k in sorted(ab, key=lambda x: MENSCHEN_AUDIO[x]["cue"]):
+        rows.append([{"text": "▶️ AB · cue %s · ص %s" % (MENSCHEN_AUDIO[k]["cue"], MENSCHEN_AUDIO[k]["page"]),
+                      "callback_data": "msf:" + k}])
+    rows.append([{"text": "🔙 رجوع", "callback_data": "dgn"}])
+    return text, rows
+
+
+def deliver_ms_audio(bot, chat_id, key):
+    item = MENSCHEN_AUDIO.get(key)
+    if not item:
+        return False
+    caption = "%s · cue %s · ص %s" % (item["name"], item["cue"], item["page"])
+    try:
+        bot.send_audio(chat_id, item["file_id"], caption)
+        return True
+    except Exception:
+        return False
+
+
 def view_de_extra():
     """قسم منفصل للشرح الإضافي: كتاب تاني، لينكات بس، مفيش ملفات."""
     text = ("📺 <b>شرح إضافي | هير ناصر</b>\n\n"
@@ -538,6 +591,9 @@ def view_de_extra():
         rows.append([{"text": "▶️ %s (%s فيديو)" % (label, count),
                       "url": "https://www.youtube.com/playlist?list=%s" % pid}])
     rows.append([{"text": "📺 القناة على يوتيوب", "url": EXTRA_CHANNEL}])
+    if ms_audio_keys("A1.1:L1"):
+        rows.append([{"text": "🎧 صوتيات الدرس الأول — A1.1 (15 تراك)",
+                      "callback_data": "msa:A1.1:L1"}])
     rows.append([{"text": "🔙 رجوع", "callback_data": "de"}])
     return text, rows
 
@@ -1126,7 +1182,7 @@ def handle_update(bot, terms, update, state):
         chat_id = chat["id"]
         message_id = message.get("message_id")
         try:
-            if data in ("de", "de:nz", "de:ms", "soon", "dgn") or data.startswith(("dl:", "dn:", "dg:")):
+            if data in ("de", "de:nz", "de:ms", "soon", "dgn") or data.startswith(("dl:", "dn:", "dg:", "msa:", "msf:")):
                 if not can_access_german(bot, chat_id, (cb.get("from") or {}).get("id")):
                     bot.call("answerCallbackQuery", {
                         "callback_query_id": cb["id"], "show_alert": True,
@@ -1155,6 +1211,14 @@ def handle_update(bot, terms, update, state):
                             [[{"text": "🔙 رجوع", "callback_data": "de"}]])
             elif data == "dgn":
                 text, kb = view_de_extra()
+            elif data.startswith("msa:"):
+                text, kb = view_ms_audio(data[4:])
+            elif data.startswith("msf:"):
+                bot.call("answerCallbackQuery", {"callback_query_id": cb["id"],
+                                                 "text": "ثانية واحدة…"})
+                if not deliver_ms_audio(bot, chat_id, data[4:]):
+                    bot.send_message(chat_id, "مش قادر أبعت التراك ده دلوقتي، جرّب تاني.")
+                return
             elif data.startswith("dl:"):
                 level = data.split(":")[1]
                 text, kb = view_de_lessons(level)
@@ -1391,6 +1455,7 @@ def main():
     SLICES.update(load_json_data("german_slices.json"))
     VIDEOS.update(load_json_data("german_videos.json"))
     QUIZ.update(load_json_data("german_quiz.json"))
+    MENSCHEN_AUDIO.update(load_json_data("menschen_audio.json").get("tracks") or {})
     print("german slices: %d, video lessons: %d" % (
         len(SLICES), sum(len(v) for v in (VIDEOS.get("levels") or {}).values())), flush=True)
     print("aliases: %d" % len(ALIASES), flush=True)
