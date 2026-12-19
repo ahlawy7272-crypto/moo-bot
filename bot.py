@@ -639,7 +639,7 @@ def view_ms_level(level_code):
     for n in lessons:
         item = MENSCHEN_LESSONS.get(ms_lesson_key(level_code, n)) or {}
         marks = []
-        if item.get("kb") and item.get("ab"):
+        if all((item.get(b) or {}).get("verified") for b in ("kb", "ab")):
             marks.append("📄")
             ready += 1
         if ms_lesson_video(level_code, n):
@@ -680,6 +680,10 @@ def view_ms_lesson(level_code, lesson_no):
         lines.append("📄 Übungsbuch · %d صفحات%s" % (
             ab.get("pdf_pages") or 0,
             (" · ص %s" % ab["printed_pages"]) if ab.get("printed_pages") else ""))
+    unverified = [name for name, x in (("Kursbuch", kb), ("Übungsbuch", ab))
+                  if x and not x.get("verified")]
+    if unverified:
+        lines.append("⏳ %s لسه بيتأكد الصفحات، مش هينزل قبل ما نتأكد منه." % " و".join(unverified))
     if audio:
         lines.append("🎧 صوتيات الدرس · %d تراك" % len(audio))
     gaps = [x.get("gap_note") for x in (kb, ab) if x and x.get("gap_note")]
@@ -693,10 +697,10 @@ def view_ms_lesson(level_code, lesson_no):
     rows = []
     if video:
         rows.append([{"text": "▶️ فيديو الشرح · Lektion %s" % lesson_no, "url": video["url"]}])
-    if kb:
+    if kb and kb.get("verified"):
         rows.append([{"text": "📄 Kursbuch · Lektion %s" % lesson_no,
                       "callback_data": "msd:%s:kb" % key}])
-    if ab:
+    if ab and ab.get("verified"):
         rows.append([{"text": "📄 Übungsbuch · Lektion %s" % lesson_no,
                       "callback_data": "msd:%s:ab" % key}])
     if audio:
@@ -708,7 +712,7 @@ def view_ms_lesson(level_code, lesson_no):
 
 def deliver_ms_lesson_file(bot, chat_id, key, book):
     item = (MENSCHEN_LESSONS.get(key) or {}).get(book)
-    if not item or not item.get("file_id"):
+    if not item or not item.get("file_id") or not item.get("verified"):
         return False
     try:
         bot.send_document(chat_id, item["file_id"], item.get("caption") or item.get("name") or "")

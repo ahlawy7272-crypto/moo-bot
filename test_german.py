@@ -335,5 +335,23 @@ assert "dms:A1.1" in _cb5, _cb5
 assert not any(c.startswith("msl:") for c in _cb5), "no per-lesson rows on the landing"
 check("dgn", _lt5, _lk5)
 
+# ملف مش متأكد = مفيش زرار تحميل، ومش بيتعدّ جاهز
+_unv = _j2.loads(_j2.dumps(_ml))
+_unv["A1.1:3"]["ab"]["verified"] = False
+B.MENSCHEN_LESSONS["A1.1:3"] = _unv["A1.1:3"]
+_ltu, _lku = B.view_ms_lesson("A1.1", "3")
+_cbu = [r[0].get("callback_data", "") for r in _lku]
+assert "msd:A1.1:3:ab" not in _cbu, _cbu
+assert "msd:A1.1:3:kb" in _cbu, _cbu
+assert u"لسه بيتأكد" in _ltu, _ltu
+assert B.deliver_ms_lesson_file(FakeBot(), 1, "A1.1:3", "ab") is False
+B.MENSCHEN_LESSONS["A1.1:3"] = _ml["A1.1:3"]
+_ltr, _lkr = B.view_ms_lesson("A1.1", "4")
+assert u"25-28" in _ltr and u"30-35" in _ltr, _ltr
+_ltv, _lkv = B.view_ms_lesson("A1.1", "11")
+assert u"87" in _ltv and u"ناقصة" in _ltv, _ltv
+_lts, _lks = B.view_ms_lesson("A1.1", "7")
+assert u"56" in _lts, _lts
+
 print("\nPROBLEMS:", problems or "none")
 sys.exit(1 if problems else 0)

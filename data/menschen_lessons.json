@@ -21,11 +21,10 @@
   }
  },
  "verified": {
-  "A1.1:1": {
-   "kb_pages": "9-12",
-   "ab_pages": "6-11",
-   "checked": "أول وآخر صفحة من الملفين"
-  }
+  "checked_on": "2026-12-19",
+  "method": "أول وآخر صفحة مطبوعة من كل ملف، بالعين مش بالتخمين",
+  "kb_all": true,
+  "ab_note": "مدى الأربيتبوخ من الفحص البصري السابق؛ L7 وL11 ناقصين صفحة."
  },
  "lesson_titles": {},
  "lessons": {
@@ -37,7 +36,8 @@
     "message_id": 531,
     "caption": "Menschen A1.1 · Lektion 1 · Kursbuch",
     "printed_pages": "9-12",
-    "pdf_pages": 4
+    "pdf_pages": 4,
+    "verified": true
    },
    "ab": {
     "name": "A1.1_L01_AB.pdf",
@@ -46,7 +46,8 @@
     "message_id": 560,
     "caption": "Menschen A1.1 · Lektion 1 · Übungsbuch",
     "printed_pages": "6-11",
-    "pdf_pages": 6
+    "pdf_pages": 6,
+    "verified": true
    }
   },
   "A1.1:2": {
@@ -56,8 +57,9 @@
     "size": 2988039,
     "message_id": 548,
     "caption": "Menschen A1.1 · Lektion 2 · Kursbuch",
-    "printed_pages": null,
-    "pdf_pages": 4
+    "printed_pages": "13-16",
+    "pdf_pages": 4,
+    "verified": true
    },
    "ab": {
     "name": "A1.1_L02_AB.pdf",
@@ -66,7 +68,8 @@
     "message_id": 559,
     "caption": "Menschen A1.1 · Lektion 2 · Übungsbuch",
     "printed_pages": "12-17",
-    "pdf_pages": 6
+    "pdf_pages": 6,
+    "verified": true
    }
   },
   "A1.1:3": {
@@ -76,8 +79,9 @@
     "size": 3037043,
     "message_id": 549,
     "caption": "Menschen A1.1 · Lektion 3 · Kursbuch",
-    "printed_pages": null,
-    "pdf_pages": 4
+    "printed_pages": "17-20",
+    "pdf_pages": 4,
+    "verified": true
    },
    "ab": {
     "name": "A1.1_L03_AB.pdf",
@@ -86,7 +90,8 @@
     "message_id": 538,
     "caption": "Menschen A1.1 · Lektion 3 · Übungsbuch",
     "printed_pages": "18-23",
-    "pdf_pages": 6
+    "pdf_pages": 6,
+    "verified": true
    }
   },
   "A1.1:4": {
@@ -96,8 +101,9 @@
     "size": 2921584,
     "message_id": 550,
     "caption": "Menschen A1.1 · Lektion 4 · Kursbuch",
-    "printed_pages": null,
-    "pdf_pages": 4
+    "printed_pages": "25-28",
+    "pdf_pages": 4,
+    "verified": true
    },
    "ab": {
     "name": "A1.1_L04_AB.pdf",
@@ -106,7 +112,8 @@
     "message_id": 539,
     "caption": "Menschen A1.1 · Lektion 4 · Übungsbuch",
     "printed_pages": "30-35",
-    "pdf_pages": 6
+    "pdf_pages": 6,
+    "verified": true
    }
   },
   "A1.1:5": {
@@ -116,8 +123,9 @@
     "size": 2883311,
     "message_id": 551,
     "caption": "Menschen A1.1 · Lektion 5 · Kursbuch",
-    "printed_pages": null,
-    "pdf_pages": 4
+    "printed_pages": "29-32",
+    "pdf_pages": 4,
+    "verified": true
    },
    "ab": {
     "name": "A1.1_L05_AB.pdf",
@@ -126,7 +134,8 @@
     "message_id": 540,
     "caption": "Menschen A1.1 · Lektion 5 · Übungsbuch",
     "printed_pages": "36-41",
-    "pdf_pages": 6
+    "pdf_pages": 6,
+    "verified": true
    }
   },
   "A1.1:6": {
@@ -136,8 +145,9 @@
     "size": 1143631,
     "message_id": 552,
     "caption": "Menschen A1.1 · Lektion 6 · Kursbuch",
-    "printed_pages": null,
-    "pdf_pages": 4
+    "printed_pages": "33-36",
+    "pdf_pages": 4,
+    "verified": true
    },
    "ab": {
     "name": "A1.1_L06_AB.pdf",
@@ -146,7 +156,8 @@
     "message_id": 541,
     "caption": "Menschen A1.1 · Lektion 6 · Übungsbuch",
     "printed_pages": "42-47",
-    "pdf_pages": 6
+    "pdf_pages": 6,
+    "verified": true
    }
   },
   "A1.1:7": {
@@ -156,8 +167,9 @@
     "size": 3295258,
     "message_id": 553,
     "caption": "Menschen A1.1 · Lektion 7 · Kursbuch",
-    "printed_pages": null,
-    "pdf_pages": 4
+    "printed_pages": "41-44",
+    "pdf_pages": 4,
+    "verified": true
    },
    "ab": {
     "name": "A1.1_L07_AB.pdf",
@@ -167,7 +179,9 @@
     "caption": "Menschen A1.1 · Lektion 7 · Übungsbuch",
     "printed_pages": "54-59",
     "pdf_pages": 5,
-    "gap_note": "السكان فيه 5 صفحات بس، والمدى المعروف 54-59 = 6 صفحات: صفحة واحدة ناقصة."
+    "verified": true,
+    "gap_note": "سكان الأربيتبوخ فيه 5 صفحات: صفحة 56 ناقصة (الموجود 54، 55، 57، 58، 59).",
+    "missing_page": 56
    }
   },
   "A1.1:8": {
@@ -177,8 +191,9 @@
     "size": 2988004,
     "message_id": 554,
     "caption": "Menschen A1.1 · Lektion 8 · Kursbuch",
-    "printed_pages": null,
-    "pdf_pages": 4
+    "printed_pages": "45-48",
+    "pdf_pages": 4,
+    "verified": true
    },
    "ab": {
     "name": "A1.1_L08_AB.pdf",
@@ -187,7 +202,8 @@
     "message_id": 543,
     "caption": "Menschen A1.1 · Lektion 8 · Übungsbuch",
     "printed_pages": "60-65",
-    "pdf_pages": 6
+    "pdf_pages": 6,
+    "verified": true
    }
   },
   "A1.1:9": {
@@ -197,8 +213,9 @@
     "size": 3382472,
     "message_id": 555,
     "caption": "Menschen A1.1 · Lektion 9 · Kursbuch",
-    "printed_pages": null,
-    "pdf_pages": 4
+    "printed_pages": "49-52",
+    "pdf_pages": 4,
+    "verified": true
    },
    "ab": {
     "name": "A1.1_L09_AB.pdf",
@@ -207,7 +224,8 @@
     "message_id": 544,
     "caption": "Menschen A1.1 · Lektion 9 · Übungsbuch",
     "printed_pages": "66-71",
-    "pdf_pages": 6
+    "pdf_pages": 6,
+    "verified": true
    }
   },
   "A1.1:10": {
@@ -217,8 +235,9 @@
     "size": 2759319,
     "message_id": 556,
     "caption": "Menschen A1.1 · Lektion 10 · Kursbuch",
-    "printed_pages": null,
-    "pdf_pages": 4
+    "printed_pages": "57-60",
+    "pdf_pages": 4,
+    "verified": true
    },
    "ab": {
     "name": "A1.1_L10_AB.pdf",
@@ -227,7 +246,8 @@
     "message_id": 545,
     "caption": "Menschen A1.1 · Lektion 10 · Übungsbuch",
     "printed_pages": "78-83",
-    "pdf_pages": 6
+    "pdf_pages": 6,
+    "verified": true
    }
   },
   "A1.1:11": {
@@ -237,8 +257,9 @@
     "size": 3082008,
     "message_id": 557,
     "caption": "Menschen A1.1 · Lektion 11 · Kursbuch",
-    "printed_pages": null,
-    "pdf_pages": 4
+    "printed_pages": "61-64",
+    "pdf_pages": 4,
+    "verified": true
    },
    "ab": {
     "name": "A1.1_L11_AB.pdf",
@@ -246,9 +267,11 @@
     "size": 2397420,
     "message_id": 546,
     "caption": "Menschen A1.1 · Lektion 11 · Übungsbuch",
-    "printed_pages": null,
+    "printed_pages": "84-89",
     "pdf_pages": 5,
-    "gap_note": "السكان فيه 5 صفحات بس وصفحة 87 لسه مش متأكد منها: صفحة واحدة ناقصة على الأقل."
+    "verified": true,
+    "gap_note": "سكان الأربيتبوخ فيه 5 صفحات: صفحة 87 ناقصة (الموجود 84، 85، 86، 88، 89).",
+    "missing_page": 87
    }
   },
   "A1.1:12": {
@@ -258,8 +281,9 @@
     "size": 3556391,
     "message_id": 558,
     "caption": "Menschen A1.1 · Lektion 12 · Kursbuch",
-    "printed_pages": null,
-    "pdf_pages": 4
+    "printed_pages": "65-68",
+    "pdf_pages": 4,
+    "verified": true
    },
    "ab": {
     "name": "A1.1_L12_AB.pdf",
@@ -268,7 +292,8 @@
     "message_id": 547,
     "caption": "Menschen A1.1 · Lektion 12 · Übungsbuch",
     "printed_pages": "90-95",
-    "pdf_pages": 6
+    "pdf_pages": 6,
+    "verified": true
    }
   }
  }
