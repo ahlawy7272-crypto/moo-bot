@@ -483,6 +483,18 @@ def de_lesson(level, n):
     return None
 
 
+def view_de_teachers():
+    """أول اختيار في قسم الألماني: شرح مين."""
+    text = ("🇩🇪 <b>كورس الألماني</b>\n\n"
+            "الشرح عندنا بطريقتين، كل واحدة على كتاب مختلف. اختار شرح مين:")
+    rows = [
+        [{"text": "👨\u200d🏫 هير الطوخي | Netzwerk neu", "callback_data": "de:nz"}],
+        [{"text": "👨\u200d🏫 هير ناصر | Menschen", "callback_data": "de:ms"}],
+        [{"text": "🏠 القائمة", "callback_data": "home"}],
+    ]
+    return text, rows
+
+
 def view_de_levels():
     levels = GERMAN.get("levels") or {}
     if not levels:
@@ -497,7 +509,6 @@ def view_de_levels():
             rows.append([{"text": "المستوى %s" % level, "callback_data": "dl:%s:0" % level}])
     for level in GERMAN.get("coming_soon") or []:
         rows.append([{"text": "%s — قريبًا" % level, "callback_data": "soon"}])
-    rows.append([{"text": "📺 شرح إضافي | هير ناصر", "callback_data": "dgn"}])
     rows.append([{"text": "🔙 رجوع", "callback_data": "home"}])
     return text, rows
 
@@ -1115,7 +1126,7 @@ def handle_update(bot, terms, update, state):
         chat_id = chat["id"]
         message_id = message.get("message_id")
         try:
-            if data in ("de", "soon", "dgn") or data.startswith(("dl:", "dn:", "dg:")):
+            if data in ("de", "de:nz", "de:ms", "soon", "dgn") or data.startswith(("dl:", "dn:", "dg:")):
                 if not can_access_german(bot, chat_id, (cb.get("from") or {}).get("id")):
                     bot.call("answerCallbackQuery", {
                         "callback_query_id": cb["id"], "show_alert": True,
@@ -1134,7 +1145,11 @@ def handle_update(bot, terms, update, state):
             elif data == "nurse":
                 text, kb = view_home(terms)
             elif data == "de":
+                text, kb = view_de_teachers()
+            elif data == "de:nz":
                 text, kb = view_de_levels()
+            elif data == "de:ms":
+                text, kb = view_de_extra()
             elif data == "soon":
                 text, kb = ("لسه بنجهز المستوى ده 🌱\nأول ما يبقى جاهز هتلاقيه هنا.",
                             [[{"text": "🔙 رجوع", "callback_data": "de"}]])

@@ -143,6 +143,38 @@ B.handle_update(bot, terms, {"callback_query": {"from": {"id": 1}, "id": "1", "d
                                                            "message_id": 5}}}, {})
 assert bot.sent and "كورس الألماني" in bot.sent[-1][0], bot.sent
 
+# أول شاشة في الألماني: اختيار المدرّس (الطوخي / ناصر)
+teacher_kb = bot.sent[-1][1]
+labels = [r[0]["text"] for r in teacher_kb]
+assert any("الطوخي" in t and "Netzwerk" in t for t in labels), labels
+assert any("ناصر" in t and "Menschen" in t for t in labels), labels
+cbs = [r[0]["callback_data"] for r in teacher_kb if "callback_data" in r[0]]
+assert "de:nz" in cbs and "de:ms" in cbs, cbs
+
+# هير الطوخي -> شاشة مستويات Netzwerk زي الأول
+bot = FakeBot()
+B.handle_update(bot, terms, {"callback_query": {"from": {"id": 1}, "id": "3", "data": "de:nz",
+                                               "message": {"chat": {"id": 1, "type": "private"},
+                                                           "message_id": 5}}}, {})
+assert bot.sent and "اختار المستوى" in bot.sent[-1][0], bot.sent[-1][0]
+
+# هير ناصر -> قسم Menschen، ومفيش أي دمج مع Netzwerk
+bot = FakeBot()
+B.handle_update(bot, terms, {"callback_query": {"from": {"id": 1}, "id": "4", "data": "de:ms",
+                                               "message": {"chat": {"id": 1, "type": "private"},
+                                                           "message_id": 5}}}, {})
+assert bot.sent and "Menschen" in bot.sent[-1][0], bot.sent[-1][0]
+ms_text, ms_kb = bot.sent[-1]
+assert "Netzwerk neu" not in " ".join(r[0].get("text", "") for r in ms_kb), ms_kb
+assert all("url" in r[0] or r[0].get("callback_data") == "de" for r in ms_kb), ms_kb
+
+# نفس القسم القديم بالكولباك القديم dgn لسه شغال
+bot = FakeBot()
+B.handle_update(bot, terms, {"callback_query": {"from": {"id": 1}, "id": "5", "data": "dgn",
+                                               "message": {"chat": {"id": 1, "type": "private"},
+                                                           "message_id": 5}}}, {})
+assert bot.sent and "Menschen" in bot.sent[-1][0], bot.sent[-1][0]
+
 bot = FakeBot()
 B.handle_update(bot, terms, {"callback_query": {"from": {"id": 1}, "id": "2", "data": "dg:A1:1:kb",
                                                "message": {"chat": {"id": 1, "type": "private"},
