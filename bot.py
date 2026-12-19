@@ -37,6 +37,7 @@ ALIASES = {}
 GERMAN = {}
 SLICES = {}
 VIDEOS = {}
+QUIZ = {}
 OFFSET_COMMIT_EVERY = 1200
 # فاصل صغير بين تراكات الصوت عشان تليجرام ما يزعلش
 SEND_PAUSE = 0.45
@@ -526,6 +527,67 @@ def lesson_videos(level, n):
     return ((VIDEOS.get("levels") or {}).get(level) or {}).get(str(n)) or []
 
 
+def quiz_questions(level, n):
+    """الأسئلة الثلاثة اللي على الليكسيون ده (data/german_quiz.json)."""
+    return ((QUIZ.get(level) or {}).get(str(n)) or [])
+
+
+def study_order(level, n, lesson, has_slices, has_audio):
+    """ترتيب مذاكرة قصير مبني على اللي متاح فعلاً في الليكسيون."""
+    steps = []
+    if lesson_videos(level, n):
+        steps.append("شوف الفيديو")
+    if has_slices:
+        steps.append("اقرا صفحات الدرس")
+    if has_audio:
+        steps.append("اسمع الصوتيات")
+    steps.append("حل تمارين Übungsbuch")
+    return " ← ".join(steps)
+
+
+def send_quiz_question(bot, chat_id, level, n, idx):
+    """بيبعت سؤال من أسئلة الليكسيون، أو نتيجة الاختبار لو خلص."""
+    questions = quiz_questions(level, n)
+    lesson = de_lesson(level, n)
+    title = "%s · Lektion %d" % (level, lesson["n"] if lesson else n)
+    if not questions:
+        bot.send(chat_id, "مفيش أسئلة للليكسيون ده لسه.",
+                 [[{"text": "🔙 رجوع للدرس", "callback_data": "dn:%s:%d" % (level, n)}]])
+        return
+    if idx >= len(questions):
+        bot.send(chat_id, "🎉 خلصت أسئلة <b>%s</b>.\nتحب تعيدها ولا ترجع للدرس؟" % esc(title),
+                 [[{"text": "🔄 أعد الاختبار", "callback_data": "dg:%s:%d:qz" % (level, n)}],
+                  [{"text": "🔙 رجوع للدرس", "callback_data": "dn:%s:%d" % (level, n)}]])
+        return
+    item = questions[idx]
+    rows = []
+    for i, option in enumerate(item.get("o") or []):
+        rows.append([{"text": option,
+                      "callback_data": "dg:%s:%d:qa:%d:%d" % (level, n, idx, i)}])
+    rows.append([{"text": "🔙 رجوع للدرس", "callback_data": "dn:%s:%d" % (level, n)}])
+    text = ("🧠 <b>اختبر نفسك · %s</b>\n"
+            "سؤال %d من %d\n\n%s") % (esc(title), idx + 1, len(questions), esc(item["q"]))
+    bot.send(chat_id, text, rows)
+
+
+def answer_quiz(bot, chat_id, level, n, idx, choice):
+    """بيقيّم الإجابة، ويوضح سببها، وبعدها بيكمل للسؤال اللي بعده."""
+    questions = quiz_questions(level, n)
+    if idx >= len(questions):
+        send_quiz_question(bot, chat_id, level, n, 0)
+        return
+    item = questions[idx]
+    options = item.get("o") or []
+    correct = item.get("a", 0)
+    right = (choice == correct)
+    head = "✅ صح" if right else "❌ الإجابة الصح: %s" % esc(options[correct])
+    text = "%s\n\n<b>ليه؟</b> %s" % (head, esc(item.get("why") or ""))
+    if right:
+        text = "%s\n\n<b>ليه؟</b> %s" % (head, esc(item.get("why") or ""))
+    bot.send(chat_id, text)
+    send_quiz_question(bot, chat_id, level, n, idx + 1)
+
+
 def ltr_pages(pages):
     # Keep the start and end ordered in both right-to-left text and buttons.
     return "\u2066%s\u2069" % pages
@@ -596,6 +658,14 @@ def view_de_lesson(level, n):
     # 4) الجلوسار
     lines.append("<b>📖 الجلوسار</b>")
     lines.append("• ألماني–عربي · فصل %s" % lesson.get("glossar_chapter"))
+    lines.append("")
+
+    # 5) ترتيب المذاكرة: سطر واحد بيقول يبدأ بإيه حسب اللي متاح في الدرس
+    order = study_order(level, n, lesson,
+                        bool(page_buttons),
+                        bool(lesson.get("kb_audio") or lesson.get("ab_audio")))
+    lines.append("<b>🧭 ذاكر بالترتيب</b>")
+    lines.append("• %s" % order)
 
     # زر واحد في كل سطر: الاسم الألماني ومعاه ترجمته بيبقوا طويلين على سطر فيه زرين.
     rows = []
@@ -617,6 +687,9 @@ def view_de_lesson(level, n):
                   "callback_data": "dg:%s:%d:wk" % (level, lesson["n"])}])
     rows.append([{"text": "📚 الكتاب كامل: %s" % book_label("ab"),
                   "callback_data": "dg:%s:%d:wa" % (level, lesson["n"])}])
+    if quiz_questions(level, lesson["n"]):
+        rows.append([{"text": "🧠 اختبر نفسك (%d أسئلة)" % len(quiz_questions(level, lesson["n"])),
+                      "callback_data": "dg:%s:%d:qz" % (level, lesson["n"])}])
     rows.append([{"text": "🔙 رجوع للليكسيونات", "callback_data": "dl:%s:0" % level}])
     return "\n".join(lines), rows
 
@@ -656,8 +729,9 @@ def send_group_message(bot, chat_id, message_id, label):
     return False
 
 
-def deliver_german(bot, chat_id, level, n, kind):
-    """بينفّذ طلب من شاشة الليكسيون: كتاب، جلوسار، ولا صوتيات."""
+def deliver_german(bot, chat_id, level, n, kind, extra=None):
+    """بينفّذ طلب من شاشة الليكسيون: كتاب، جلوسار، صوتيات، ولا اختبار."""
+    extra = extra or []
     data = de_level(level)
     lesson = de_lesson(level, n)
     if not data or not lesson:
@@ -665,6 +739,19 @@ def deliver_german(bot, chat_id, level, n, kind):
                  [[{"text": "🔙 رجوع", "callback_data": "de"}]])
         return
     head = "%s · Lektion %d — %s" % (level, lesson["n"], lesson.get("title") or "")
+
+    if kind == "qz":
+        send_quiz_question(bot, chat_id, level, n, 0)
+        return
+
+    if kind == "qa":
+        try:
+            idx, choice = int(extra[0]), int(extra[1])
+        except (IndexError, ValueError):
+            send_quiz_question(bot, chat_id, level, n, 0)
+            return
+        answer_quiz(bot, chat_id, level, n, idx, choice)
+        return
 
     if kind in ("sk", "sa", "kb", "ab", "wk", "wa"):
         book = "kb" if kind in ("sk", "kb", "wk") else "ab"
@@ -933,10 +1020,11 @@ def handle_update(bot, terms, update, state):
                 _, level, num = data.split(":")
                 text, kb = view_de_lesson(level, int(num))
             elif data.startswith("dg:"):
-                _, level, num, kind = data.split(":")
+                parts = data.split(":")
+                _, level, num, kind = parts[0], parts[1], parts[2], parts[3]
                 bot.call("answerCallbackQuery", {"callback_query_id": cb["id"],
                                                  "text": "ثانية واحدة، بجهزه…"})
-                deliver_german(bot, chat_id, level, int(num), kind)
+                deliver_german(bot, chat_id, level, int(num), kind, parts[4:])
                 return
             elif data == "search":
                 text, kb = view_search_hint()
@@ -1150,6 +1238,7 @@ def main():
     GERMAN.update(load_german())
     SLICES.update(load_json_data("german_slices.json"))
     VIDEOS.update(load_json_data("german_videos.json"))
+    QUIZ.update(load_json_data("german_quiz.json"))
     print("german slices: %d, video lessons: %d" % (
         len(SLICES), sum(len(v) for v in (VIDEOS.get("levels") or {}).values())), flush=True)
     print("aliases: %d" % len(ALIASES), flush=True)

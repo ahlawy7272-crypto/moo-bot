@@ -1,0 +1,774 @@
+{
+ "A1": {
+  "1": [
+   {
+    "q": "___ heißt du?",
+    "o": [
+     "Wo",
+     "Was",
+     "Wie"
+    ],
+    "a": 2,
+    "why": "السؤال عن الاسم بـ Wie، وWo للمكان وWas للشيء."
+   },
+   {
+    "q": "Ich ___ aus Ägypten.",
+    "o": [
+     "kommen",
+     "komme",
+     "kommt"
+    ],
+    "a": 1,
+    "why": "مع ich الفعل بياخد النهاية -e: ich komme."
+   },
+   {
+    "q": "إيه ترتيب الجملة الصح؟",
+    "o": [
+     "Ich wohne in Alexandria.",
+     "Ich in Alexandria wohne.",
+     "Wohne ich in Alexandria."
+    ],
+    "a": 0,
+    "why": "في الجملة الخبرية الفعل تاني عنصر: Ich wohne in Alexandria."
+   }
+  ],
+  "2": [
+   {
+    "q": "Er ___ gut Deutsch.",
+    "o": [
+     "sprechen",
+     "spricht",
+     "sprecht"
+    ],
+    "a": 1,
+    "why": "sprechen فعل شاذ، ومع er بنقول spricht."
+   },
+   {
+    "q": "جمع Tisch إيه؟",
+    "o": [
+     "die Tische",
+     "die Tischs",
+     "die Tischer"
+    ],
+    "a": 0,
+    "why": "معظم الأسماء المذكرة بتاخد -e في الجمع: der Tisch، die Tische."
+   },
+   {
+    "q": "___ du Geschwister?",
+    "o": [
+     "Habst",
+     "Hat",
+     "Hast"
+    ],
+    "a": 2,
+    "why": "مع du بنقول hast: Hast du Geschwister?"
+   }
+  ],
+  "3": [
+   {
+    "q": "Das ist ___ Buch.",
+    "o": [
+     "ein",
+     "eine",
+     "einen"
+    ],
+    "a": 0,
+    "why": "Buch محايد (das)، فبنقول ein Buch."
+   },
+   {
+    "q": "Ich habe ___ Zeit.",
+    "o": [
+     "kein",
+     "keinen",
+     "keine"
+    ],
+    "a": 2,
+    "why": "Zeit مؤنث (die Zeit)، فنفيها بـ keine."
+   },
+   {
+    "q": "___ Sie bitte langsam!",
+    "o": [
+     "Spricht",
+     "Sprechen",
+     "Sprich"
+    ],
+    "a": 1,
+    "why": "الأمر مع Sie بيبقى نفس صيغة المصدر: Sprechen Sie bitte langsam!"
+   }
+  ],
+  "4": [
+   {
+    "q": "Ich möchte ___ Kaffee.",
+    "o": [
+     "ein",
+     "eine",
+     "einen"
+    ],
+    "a": 2,
+    "why": "Kaffee مذكر (der)، وفي حالة Akkusativ بنقول einen Kaffee."
+   },
+   {
+    "q": "___ du Fisch?",
+    "o": [
+     "Mag",
+     "Magst",
+     "Möchtest"
+    ],
+    "a": 1,
+    "why": "مع du بنقول magst من mögen: Magst du Fisch?"
+   },
+   {
+    "q": "Ich sehe ___ (der Mann).",
+    "o": [
+     "ihn",
+     "er",
+     "ihm"
+    ],
+    "a": 0,
+    "why": "ضمير المذكر في Akkusativ هو ihn: Ich sehe ihn."
+   }
+  ],
+  "5": [
+   {
+    "q": "___ 7 Uhr frühstücke ich.",
+    "o": [
+     "Im",
+     "Um",
+     "Am"
+    ],
+    "a": 1,
+    "why": "الساعة بنقولها بـ um: um 7 Uhr."
+   },
+   {
+    "q": "Ich ___ heute arbeiten.",
+    "o": [
+     "muss",
+     "musst",
+     "müssen"
+    ],
+    "a": 0,
+    "why": "مع ich بنقول muss: Ich muss heute arbeiten."
+   },
+   {
+    "q": "Am Montag ___ ich keine Zeit.",
+    "o": [
+     "haben",
+     "hast",
+     "habe"
+    ],
+    "a": 2,
+    "why": "مع ich بنقول habe: Am Montag habe ich keine Zeit."
+   }
+  ],
+  "6": [
+   {
+    "q": "Ich ___ um 7 Uhr ___.",
+    "o": [
+     "stehe ... auf",
+     "aufstehe ... --",
+     "stehe ... an"
+    ],
+    "a": 0,
+    "why": "الفعل المنفصل aufstehen: Ich stehe um 7 Uhr auf."
+   },
+   {
+    "q": "___ du gestern Zeit?",
+    "o": [
+     "Hast",
+     "Hattet",
+     "Hattest"
+    ],
+    "a": 2,
+    "why": "الماضي من haben مع du هو hattest: Hattest du gestern Zeit?"
+   },
+   {
+    "q": "Kennst du Anna? Ja, ich kenne ___.",
+    "o": [
+     "ihn",
+     "sie",
+     "ihr"
+    ],
+    "a": 1,
+    "why": "Anna مؤنث، وضميرها في Akkusativ هو sie: Ich kenne sie."
+   }
+  ],
+  "7": [
+   {
+    "q": "Ich fahre ___ dem Bus.",
+    "o": [
+     "in",
+     "auf",
+     "mit"
+    ],
+    "a": 2,
+    "why": "المواصلات بنقولها بـ mit + Dativ: mit dem Bus."
+   },
+   {
+    "q": "Ich schreibe ___ Kollegen eine E-Mail.",
+    "o": [
+     "der",
+     "dem",
+     "den"
+    ],
+    "a": 1,
+    "why": "Kollege مذكر، وفي Dativ بنقول dem Kollegen."
+   },
+   {
+    "q": "Ich möchte Tee ___ Kaffee.",
+    "o": [
+     "oder",
+     "aber",
+     "und"
+    ],
+    "a": 0,
+    "why": "oder للاختيار بين حاجتين: Tee oder Kaffee."
+   }
+  ],
+  "8": [
+   {
+    "q": "Du ___ nicht rauchen.",
+    "o": [
+     "dürfen",
+     "darfst",
+     "darf"
+    ],
+    "a": 1,
+    "why": "مع du بنقول darfst من dürfen: Du darfst nicht rauchen."
+   },
+   {
+    "q": "___ mehr Wasser!",
+    "o": [
+     "Trink",
+     "Trinken",
+     "Trinkst"
+    ],
+    "a": 0,
+    "why": "الأمر مع du من trinken هو Trink: Trink mehr Wasser!"
+   },
+   {
+    "q": "Ihr ___ jetzt gehen.",
+    "o": [
+     "muss",
+     "müssen",
+     "müsst"
+    ],
+    "a": 2,
+    "why": "مع ihr بنقول müsst: Ihr müsst jetzt gehen."
+   }
+  ],
+  "9": [
+   {
+    "q": "Das Zimmer ___ sehr hell.",
+    "o": [
+     "ist",
+     "sind",
+     "bist"
+    ],
+    "a": 0,
+    "why": "Zimmer مفرد، فالفعل ist: Das Zimmer ist sehr hell."
+   },
+   {
+    "q": "Ich gehe in ___ Küche.",
+    "o": [
+     "der",
+     "das",
+     "die"
+    ],
+    "a": 2,
+    "why": "in مع حركة بتاخد Akkusativ، وKüche مؤنث: in die Küche."
+   },
+   {
+    "q": "Das Buch liegt auf ___ Tisch.",
+    "o": [
+     "der",
+     "dem",
+     "den"
+    ],
+    "a": 1,
+    "why": "auf مع مكان ثابت بتاخد Dativ: auf dem Tisch."
+   }
+  ],
+  "10": [
+   {
+    "q": "Ich ___ Deutsch gelernt.",
+    "o": [
+     "bin",
+     "hat",
+     "habe"
+    ],
+    "a": 2,
+    "why": "lernen بياخد haben في Perfekt: Ich habe Deutsch gelernt."
+   },
+   {
+    "q": "إيه Partizip II من fahren؟",
+    "o": [
+     "fuhr",
+     "gefahren",
+     "gefahrt"
+    ],
+    "a": 1,
+    "why": "الفعل fahren شاذ، وPartizip II بتاعه gefahren."
+   },
+   {
+    "q": "Wir ___ nach Berlin gefahren.",
+    "o": [
+     "sind",
+     "haben",
+     "waren"
+    ],
+    "a": 0,
+    "why": "الأفعال اللي فيها حركة من مكان لمكان بتاخد sein: Wir sind gefahren."
+   }
+  ],
+  "11": [
+   {
+    "q": "___ Jacke gefällt dir?",
+    "o": [
+     "Welches",
+     "Welche",
+     "Welcher"
+    ],
+    "a": 1,
+    "why": "Jacke مؤنث، فبنقول Welche Jacke."
+   },
+   {
+    "q": "Die Jacke gefällt ___.",
+    "o": [
+     "mir",
+     "mich",
+     "ich"
+    ],
+    "a": 0,
+    "why": "الفعل gefallen بياخد Dativ، فبنقول mir."
+   },
+   {
+    "q": "Ich habe die Jacke ___.",
+    "o": [
+     "kaufen",
+     "kaufte",
+     "gekauft"
+    ],
+    "a": 2,
+    "why": "في Perfekt بنستخدم Partizip II: gekauft."
+   }
+  ],
+  "12": [
+   {
+    "q": "___ kann hier schwimmen?",
+    "o": [
+     "Wer",
+     "Wen",
+     "Wem"
+    ],
+    "a": 0,
+    "why": "السؤال عن الفاعل بـ Wer: Wer kann hier schwimmen?"
+   },
+   {
+    "q": "Mit ___ fährst du in den Urlaub?",
+    "o": [
+     "wer",
+     "wen",
+     "wem"
+    ],
+    "a": 2,
+    "why": "mit بتاخد Dativ، والسؤال عن الشخص بيبقى mit wem."
+   },
+   {
+    "q": "___ Sommer reisen wir nach Deutschland.",
+    "o": [
+     "Um",
+     "Im",
+     "Am"
+    ],
+    "a": 1,
+    "why": "الفصول بنقولها بـ im: im Sommer."
+   }
+  ]
+ },
+ "A2": {
+  "1": [
+   {
+    "q": "Das ist ___ Buch.",
+    "o": [
+     "Anna",
+     "Anna von",
+     "Annas"
+    ],
+    "a": 2,
+    "why": "Genitiv مع الأسماء: بنزود -s على الاسم، Annas Buch."
+   },
+   {
+    "q": "Ich bleibe zu Hause, ___ ich krank bin.",
+    "o": [
+     "wenn",
+     "weil",
+     "dass"
+    ],
+    "a": 1,
+    "why": "السبب بنقوله بـ weil، والفعل بيروح لآخر الجملة."
+   },
+   {
+    "q": "Ich ___ gestern im Restaurant gegessen.",
+    "o": [
+     "habe",
+     "bin",
+     "hatte"
+    ],
+    "a": 0,
+    "why": "essen في Perfekt بياخد haben: Ich habe gegessen."
+   }
+  ],
+  "2": [
+   {
+    "q": "Als Kind ___ ich nicht schwimmen.",
+    "o": [
+     "gekonnt",
+     "konnte",
+     "kann"
+    ],
+    "a": 1,
+    "why": "können في الماضي مع ich هو konnte."
+   },
+   {
+    "q": "Ich helfe ___ Schwester.",
+    "o": [
+     "meiner",
+     "meine",
+     "mein"
+    ],
+    "a": 0,
+    "why": "helfen + Dativ، وSchwester مؤنث فبتبقى meiner Schwester."
+   },
+   {
+    "q": "___ Lehrer ist neu.",
+    "o": [
+     "Den",
+     "Dem",
+     "Der"
+    ],
+    "a": 2,
+    "why": "الفاعل في Nominativ: Der Lehrer ist neu."
+   }
+  ],
+  "3": [
+   {
+    "q": "Berlin ist ___ als Hamburg.",
+    "o": [
+     "größer",
+     "groß",
+     "am größten"
+    ],
+    "a": 0,
+    "why": "المقارنة بين مدينتين بـ Komparativ + als: größer als."
+   },
+   {
+    "q": "Er läuft schneller ___ ich.",
+    "o": [
+     "wie",
+     "dass",
+     "als"
+    ],
+    "a": 2,
+    "why": "مع المقارنة التفاضلية بنستخدم als، وwie للتساوي."
+   },
+   {
+    "q": "Ich glaube, ___ der Film gut ist.",
+    "o": [
+     "als",
+     "dass",
+     "weil"
+    ],
+    "a": 1,
+    "why": "بعد أفعال الرأي زي glauben بنقول dass، والفعل لآخر الجملة."
+   }
+  ],
+  "4": [
+   {
+    "q": "___ ich Zeit habe, komme ich.",
+    "o": [
+     "Dass",
+     "Als",
+     "Wenn"
+    ],
+    "a": 2,
+    "why": "الشرط بنقوله بـ wenn: Wenn ich Zeit habe, komme ich."
+   },
+   {
+    "q": "Ich freue ___ auf das Fest.",
+    "o": [
+     "ich",
+     "mich",
+     "mir"
+    ],
+    "a": 1,
+    "why": "sich freuen فعل انعكاسي، ومع ich بيبقى mich."
+   },
+   {
+    "q": "Wir treffen ___ um 8 Uhr.",
+    "o": [
+     "uns",
+     "euch",
+     "sich"
+    ],
+    "a": 0,
+    "why": "sich treffen مع wir بيبقى uns."
+   }
+  ],
+  "5": [
+   {
+    "q": "Das ist der ___ Film.",
+    "o": [
+     "neuen",
+     "neue",
+     "neuer"
+    ],
+    "a": 1,
+    "why": "بعد أداة التعريف في Nominativ المذكر بنقول der neue Film."
+   },
+   {
+    "q": "Ich komme ohne ___ Handy.",
+    "o": [
+     "mein",
+     "meinem",
+     "meiner"
+    ],
+    "a": 0,
+    "why": "ohne بتاخد Akkusativ، وHandy محايد فبتبقى ohne mein Handy."
+   },
+   {
+    "q": "___ du mir bitte helfen?",
+    "o": [
+     "Kannst",
+     "Konntest",
+     "Könntest"
+    ],
+    "a": 2,
+    "why": "الطلب المؤدب بـ Konjunktiv II: Könntest du mir helfen?"
+   }
+  ],
+  "6": [
+   {
+    "q": "Das ist ein ___ Job.",
+    "o": [
+     "guter",
+     "gute",
+     "guten"
+    ],
+    "a": 0,
+    "why": "بعد ein في Nominativ المذكر بنقول ein guter Job."
+   },
+   {
+    "q": "Ich ___ später Lehrer.",
+    "o": [
+     "wirst",
+     "werden",
+     "werde"
+    ],
+    "a": 2,
+    "why": "مع ich بنقول werde من werden."
+   },
+   {
+    "q": "Er ___ immer müde.",
+    "o": [
+     "werde",
+     "wird",
+     "werdet"
+    ],
+    "a": 1,
+    "why": "مع er بنقول wird: Er wird immer müde."
+   }
+  ],
+  "7": [
+   {
+    "q": "Ich weiß nicht, ___ er kommt.",
+    "o": [
+     "dass",
+     "weil",
+     "ob"
+    ],
+    "a": 2,
+    "why": "السؤال غير المباشر عن نعم/لا بيبقى بـ ob."
+   },
+   {
+    "q": "Können Sie mir sagen, ___ der Bahnhof ist?",
+    "o": [
+     "ob",
+     "wo",
+     "dass"
+    ],
+    "a": 1,
+    "why": "السؤال عن المكان غير مباشر بيبقى بـ wo."
+   },
+   {
+    "q": "Der Zug fährt ___ Hauptbahnhof.",
+    "o": [
+     "zum",
+     "zur",
+     "im"
+    ],
+    "a": 0,
+    "why": "Hauptbahnhof مذكر، فبنقول zum Hauptbahnhof."
+   }
+  ],
+  "8": [
+   {
+    "q": "Du ___ mehr schlafen.",
+    "o": [
+     "solltet",
+     "solltest",
+     "sollst"
+    ],
+    "a": 1,
+    "why": "النصيحة بـ Konjunktiv II: Du solltest mehr schlafen."
+   },
+   {
+    "q": "___ für ein Buch ist das?",
+    "o": [
+     "Was",
+     "Wie",
+     "Welches"
+    ],
+    "a": 0,
+    "why": "التعبير الثابت هو Was für ein Buch."
+   },
+   {
+    "q": "___ für eine Tasche gefällt dir?",
+    "o": [
+     "Welche",
+     "Wie",
+     "Was"
+    ],
+    "a": 2,
+    "why": "برضه Was für eine، والمؤنث بياخد eine."
+   }
+  ],
+  "9": [
+   {
+    "q": "Es regnet, ___ bleibe ich zu Hause.",
+    "o": [
+     "deshalb",
+     "trotzdem",
+     "weil"
+    ],
+    "a": 0,
+    "why": "النتيجة بنقولها بـ deshalb، وبعدها الفعل فورًا."
+   },
+   {
+    "q": "Ich habe ___ das Buch gegeben.",
+    "o": [
+     "ihn",
+     "er",
+     "ihm"
+    ],
+    "a": 2,
+    "why": "geben بياخد Dativ للمستلم: ihm."
+   },
+   {
+    "q": "Er dankt ___ für die Hilfe.",
+    "o": [
+     "ich",
+     "mir",
+     "mich"
+    ],
+    "a": 1,
+    "why": "danken بياخد Dativ: Er dankt mir."
+   }
+  ],
+  "10": [
+   {
+    "q": "Die Katze liegt ___ dem Sofa.",
+    "o": [
+     "auf den",
+     "auf die",
+     "auf"
+    ],
+    "a": 2,
+    "why": "مكان ثابت + Dativ: auf dem Sofa."
+   },
+   {
+    "q": "___ ich klein war, wohnten wir in Kairo.",
+    "o": [
+     "Wann",
+     "Als",
+     "Wenn"
+    ],
+    "a": 1,
+    "why": "حدث واحد في الماضي بنقوله بـ als."
+   },
+   {
+    "q": "Ich gehe in ___ Park.",
+    "o": [
+     "den",
+     "dem",
+     "der"
+    ],
+    "a": 0,
+    "why": "حركة واتجاه + Akkusativ: in den Park."
+   }
+  ],
+  "11": [
+   {
+    "q": "Ich ___ gern mehr Zeit.",
+    "o": [
+     "hatte",
+     "hätte",
+     "habe"
+    ],
+    "a": 1,
+    "why": "الأمنية بـ Konjunktiv II: Ich hätte gern mehr Zeit."
+   },
+   {
+    "q": "Ich interessiere mich ___ Musik.",
+    "o": [
+     "für",
+     "an",
+     "auf"
+    ],
+    "a": 0,
+    "why": "sich interessieren für: mich für Musik."
+   },
+   {
+    "q": "___ freust du dich?",
+    "o": [
+     "Woran",
+     "Womit",
+     "Worauf"
+    ],
+    "a": 2,
+    "why": "sich freuen auf، والسؤال بيبقى Worauf freust du dich?"
+   }
+  ],
+  "12": [
+   {
+    "q": "Das ist der Mann, ___ ich gestern getroffen habe.",
+    "o": [
+     "den",
+     "der",
+     "dem"
+    ],
+    "a": 0,
+    "why": "في جملة الوصل هنا المفعول في Akkusativ: den."
+   },
+   {
+    "q": "Das ist die Band, ___ sehr bekannt ist.",
+    "o": [
+     "der",
+     "das",
+     "die"
+    ],
+    "a": 2,
+    "why": "الفاعل في جملة الوصل مؤنث: die Band, die bekannt ist."
+   },
+   {
+    "q": "___ war zu Hause, alle waren weg.",
+    "o": [
+     "Man",
+     "Niemand",
+     "Jemand"
+    ],
+    "a": 1,
+    "why": "مع «كل الناس كانوا بره» المعنى يبقى Niemand."
+   }
+  ]
+ }
+}
