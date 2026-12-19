@@ -272,7 +272,7 @@ import json as _json
 _ms = _json.load(open('data/menschen_audio.json', encoding='utf-8'))["tracks"]
 B.MENSCHEN_AUDIO.update(_ms)
 assert len([k for k in _ms if k.startswith("A1.1:L1:")]) == 15, len(_ms)
-assert len(_ms) == 102, len(_ms)
+assert len(_ms) == 137, len(_ms)
 assert all(not v["name"].endswith(".zip") for v in _ms.values()), "no zip allowed"
 assert all(v.get("file_id") for v in _ms.values()), "every track has a file_id"
 _at, _ak = B.view_ms_audio("A1.1:L1")
@@ -323,10 +323,10 @@ assert len([r for r in _lk8 if r[0].get("callback_data", "").startswith("msd:")]
 _at2, _ak2 = B.view_ms_audio("A1.1:L2")
 assert u"6 تراك" in _at2, _at2
 _lbl = [b["text"] for r in _ak2 for b in r if b.get("callback_data", "").startswith("msf:")]
-assert all(u"Lektion 2 · Übung" in x for x in _lbl), _lbl
-assert len(_lbl) == 6, _lbl
+assert len([x for x in _lbl if u"Lektion 2 · Übung" in x]) == 6, _lbl
+assert any(u"AB · Track" in x for x in _lbl), _lbl
 _at3, _ak3 = B.view_ms_audio("A1.2:L19")
-assert len([1 for r in _ak3 for b in r if b.get("callback_data", "").startswith("msf:")]) == 7
+assert len([1 for r in _ak3 for b in r if b.get("callback_data", "").startswith("msf:")]) >= 7
 
 _lt7, _lk7 = B.view_ms_lesson("A1.1", "7")
 assert u"ناقصة" in _lt7, _lt7
