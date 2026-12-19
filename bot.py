@@ -1006,9 +1006,11 @@ def view_de_lesson_link(level, n):
 
 
 def group_reply(bot, terms, chat_id, query, reply_to=None):
-    requested = parse_german_lesson_request(query)
-    if requested and group_lesson_reply(bot, chat_id, requested[0], requested[1], reply_to=reply_to):
-        return
+    # طلب الدرس بيتعامل معاه في جروب الألماني بس؛ أي جروب تاني بيفضل بحث عادي.
+    if chat_id == GERMAN.get("group_id"):
+        requested = parse_german_lesson_request(query)
+        if requested and group_lesson_reply(bot, chat_id, requested[0], requested[1], reply_to=reply_to):
+            return
     hits = search_terms(terms, query)[:GROUP_RESULTS]
     if not hits:
         bot.send(chat_id, ("مفيش نتائج لـ «%s».\n"
