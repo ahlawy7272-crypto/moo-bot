@@ -667,6 +667,12 @@ def view_ms_level(level_code):
     if MENSCHEN_ROADMAP:
         rows.append([{"text": u"🗺 خطة دراسة A1 — إزاي تمشي في الدروس", "callback_data": "msr:%s" % level_code}])
     rows.append([{"text": "🔙 رجوع", "callback_data": "dgn"}])
+    if lv.get("videos_only"):
+        text = ("📚 <b>Menschen %s</b>\n\n"
+                "%d ليكسيون. كتب المستوى ده لسه مش موجودة، فكل ليكسيون فيها فيديو الشرح بس."
+                % (level_code, len(lessons)))
+        rows.append([{"text": "🔙 رجوع", "callback_data": "dgn"}])
+        return text, rows
     text = ("📚 <b>Menschen %s</b>\n\n"
             "%d ليكسيون. دوس على الليكسيون تفتح شاشتها: فيديو الشرح، وكتب الدرس، "
             "والصوتيات لو نزلت.\n"
@@ -730,6 +736,9 @@ def view_ms_lesson(level_code, lesson_no):
                 [[{"text": "🔙 رجوع", "callback_data": "dms:%s" % level_code}]])
     kb, ab = item.get("kb"), item.get("ab")
     lines = ["🎓 <b>Menschen %s · Lektion %s</b>" % (level_code, lesson_no), ""]
+    _lvl = MENSCHEN_LEVELS.get(level_code) or {}
+    if _lvl.get("videos_only") and video:
+        lines.append(u"كتب المستوى ده لسه مش موجودة، فالفيديو هو اللي هنا.")
     if video:
         lines.append("▶️ فيديو الشرح: %s" % video.get("title", ""))
     if kb:
@@ -782,22 +791,18 @@ def deliver_ms_lesson_file(bot, chat_id, key, book):
 
 
 def view_de_extra():
-    """قسم منفصل للشرح الإضافي: كتاب تاني، لينكات بس، مفيش ملفات."""
+    """قسم هير ناصر: الليكسيونات بس. الفيديوهات جوه الدرس نفسه، مش لينكات على الهبوط."""
     text = ("📺 <b>شرح إضافي | هير ناصر</b>\n\n"
             "شرح بالعربي للألماني من قناة Herr Nasser Abd Elshafy، على كتاب "
             "<b>Menschen</b> (هويبر) — كتاب مختلف عن Netzwerk neu اللي بنمشي عليه.\n"
             "ده شرح زيادة، مش بديل لكتب الكورس، وترتيب الليكسيونات فيه مش زي ترتيبنا.\n\n"
-            "اختار القائمة اللي تفتحها على يوتيوب:")
+            "اختار المستوى، وبعدها الليكسيون: فيديو الشرح جوه الدرس نفسه.")
     rows = []
-    for label, count, pid in EXTRA_PLAYLISTS:
-        rows.append([{"text": "▶️ %s (%s فيديو)" % (label, count),
-                      "url": "https://www.youtube.com/playlist?list=%s" % pid}])
-    rows.append([{"text": "📺 القناة على يوتيوب", "url": EXTRA_CHANNEL}])
     for _code in sorted(MENSCHEN_LEVELS):
         _lv = MENSCHEN_LEVELS.get(_code) or {}
         rows.append([{"text": "📚 Menschen %s — الليكسيونات (%d)" % (_code, len(_lv.get("lessons") or [])),
                       "callback_data": "dms:%s" % _code}])
-    rows.append([{"text": "🎬 فيديوهات الشرح — A2 (درس درس)", "callback_data": "dmv:A2"}])
+    rows.append([{"text": u"📺 القناة على يوتيوب", "url": EXTRA_CHANNEL}])
     rows.append([{"text": "🔙 رجوع", "callback_data": "de"}])
     return text, rows
 

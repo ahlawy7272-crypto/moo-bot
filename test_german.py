@@ -292,7 +292,9 @@ assert all("youtube.com/watch?v=" in b["url"] for b in _vids), _vids[:2]
 assert [int(b["text"].split()[2]) for b in _vids] == list(range(1, 25)), "lesson order"
 _lt2, _lk2 = B.view_de_extra()
 _cb2 = [r[0].get("callback_data") for r in _lk2 if "callback_data" in r[0]]
-assert "dmv:A2" in _cb2, _cb2
+assert not any(str(c).startswith("dmv:") for c in _cb2), _cb2
+_urls2 = [r[0].get("url") for r in _lk2 if r[0].get("url")]
+assert len(_urls2) == 1 and "youtube.com" in _urls2[0], _urls2
 assert "dmv:B1" not in _cb2, _cb2
 
 
@@ -340,8 +342,16 @@ check("dms:A1.1", _lt6, _lk6)
 
 _lt5, _lk5 = B.view_de_extra()
 _cb5 = [r[0].get("callback_data") for r in _lk5 if r[0].get("callback_data")]
-assert "dms:A1.1" in _cb5, _cb5
+assert "dms:A1.1" in _cb5 and "dms:A2" in _cb5, _cb5
 assert not any(c.startswith("msl:") for c in _cb5), "no per-lesson rows on the landing"
+assert not any(c.startswith("dmv:") for c in _cb5), "no video rows on the landing"
+_lt_a2, _lk_a2 = B.view_ms_level("A2")
+_a2rows = [r[0]["callback_data"] for r in _lk_a2 if r[0].get("callback_data", "").startswith("msl:")]
+assert _a2rows == ["msl:A2:%d" % n for n in range(1, 25)], _a2rows[:3]
+_lt_a2l, _lk_a2l = B.view_ms_lesson("A2", "13")
+assert u"فيديو الشرح" in _lt_a2l, _lt_a2l
+assert not any(str(r[0].get("callback_data", "")).startswith("msd:") for r in _lk_a2l), "no PDF buttons for A2"
+check("dms:A2", _lt_a2, _lk_a2)
 check("dgn", _lt5, _lk5)
 
 # ملف مش متأكد = مفيش زرار تحميل، ومش بيتعدّ جاهز
