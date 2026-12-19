@@ -531,6 +531,16 @@ def ltr_pages(pages):
     return "\u2066%s\u2069" % pages
 
 
+# الاسم الألماني للكتاب ومعناه بالعربي، عشان الأزرار تبقى مفهومة للاتنين.
+BOOK_AR = {"kb": "كتاب الشرح", "ab": "كتاب التمارين"}
+
+
+def book_label(book):
+    """الاسم الألماني | الترجمة — زي Kursbuch | كتاب الشرح."""
+    name = "Kursbuch" if book == "kb" else "Arbeitsbuch"
+    return "%s | %s" % (name, BOOK_AR[book])
+
+
 def view_de_lesson(level, n):
     lesson = de_lesson(level, n)
     if not lesson:
@@ -548,8 +558,8 @@ def view_de_lesson(level, n):
             continue
         pages = lesson.get(book + "_pages")
         detail = "ص %s" % ltr_pages(pages) if pages else "صفحات الدرس"
-        lines.append("• %s: %s" % (label, detail))
-        page_buttons.append({"text": "%s %s · %s" % (icon, label, detail),
+        lines.append("• %s: %s" % (book_label(book), detail))
+        page_buttons.append({"text": "%s %s · %s" % (icon, book_label(book), detail),
                              "callback_data": "dg:%s:%d:%s" % (level, n, action)})
     if not page_buttons:
         lines.append("صفحات الدرس لوحدها لسه مش متاحة. لو محتاج الكتاب كامل، هتلاقيه تحت.")
@@ -569,7 +579,7 @@ def view_de_lesson(level, n):
             continue
         missing = lesson.get(kind + "_audio_missing") or []
         extra = (" · ناقص %d تراك مش مرفوعة" % len(missing)) if missing else ""
-        lines.append("• %s: %d تراك%s" % (name, len(ids), extra))
+        lines.append("• %s: %d تراك%s" % (book_label(kind), len(ids), extra))
     lines.append("")
 
     # 3) فيديو الشرح
@@ -587,25 +597,26 @@ def view_de_lesson(level, n):
     lines.append("<b>📖 الجلوسار</b>")
     lines.append("• ألماني–عربي · فصل %s" % lesson.get("glossar_chapter"))
 
-    rows = [page_buttons] if page_buttons else []
-    audio = []
+    # زر واحد في كل سطر: الاسم الألماني ومعاه ترجمته بيبقوا طويلين على سطر فيه زرين.
+    rows = []
+    for button in page_buttons:
+        rows.append([button])
     if lesson.get("kb_audio"):
-        audio.append({"text": "🎧 كورسبوخ (%d)" % len(lesson["kb_audio"]),
-                      "callback_data": "dg:%s:%d:ka" % (level, lesson["n"])})
+        rows.append([{"text": "🎧 %s (%d)" % (book_label("kb"), len(lesson["kb_audio"])),
+                      "callback_data": "dg:%s:%d:ka" % (level, lesson["n"])}])
     if lesson.get("ab_audio"):
-        audio.append({"text": "🎧 أربيتبوخ (%d)" % len(lesson["ab_audio"]),
-                      "callback_data": "dg:%s:%d:aa" % (level, lesson["n"])})
-    if audio:
-        rows.append(audio)
+        rows.append([{"text": "🎧 %s (%d)" % (book_label("ab"), len(lesson["ab_audio"])),
+                      "callback_data": "dg:%s:%d:aa" % (level, lesson["n"])}])
     if vids:
         rows.append([{"text": "🎬 فيديو الشرح (%d)" % len(vids),
                       "callback_data": "dg:%s:%d:v" % (level, lesson["n"])}])
-    glossar = [{"text": "📖 الجلوسار ألماني–عربي", "callback_data": "dg:%s:%d:g" % (level, lesson["n"])}]
+    rows.append([{"text": "📖 Glossar | الجلوسار ألماني–عربي", "callback_data": "dg:%s:%d:g" % (level, lesson["n"])}])
     if de_level(level).get("glossar_en"):
-        glossar.append({"text": "🇬🇧 إنجليزي", "callback_data": "dg:%s:%d:ge" % (level, lesson["n"])})
-    rows.append(glossar)
-    rows.append([{"text": "📚 الكتاب كامل: كورسبوخ", "callback_data": "dg:%s:%d:wk" % (level, lesson["n"])},
-                 {"text": "📚 الكتاب كامل: أربيتبوخ", "callback_data": "dg:%s:%d:wa" % (level, lesson["n"])}])
+        rows.append([{"text": "🇬🇧 Glossar | الجلوسار إنجليزي", "callback_data": "dg:%s:%d:ge" % (level, lesson["n"])}])
+    rows.append([{"text": "📚 الكتاب كامل: %s" % book_label("kb"),
+                  "callback_data": "dg:%s:%d:wk" % (level, lesson["n"])}])
+    rows.append([{"text": "📚 الكتاب كامل: %s" % book_label("ab"),
+                  "callback_data": "dg:%s:%d:wa" % (level, lesson["n"])}])
     rows.append([{"text": "🔙 رجوع للليكسيونات", "callback_data": "dl:%s:0" % level}])
     return "\n".join(lines), rows
 
@@ -657,7 +668,7 @@ def deliver_german(bot, chat_id, level, n, kind):
 
     if kind in ("sk", "sa", "kb", "ab", "wk", "wa"):
         book = "kb" if kind in ("sk", "kb", "wk") else "ab"
-        label = "Kursbuch" if book == "kb" else "Arbeitsbuch"
+        label = book_label(book)
         back = [[{"text": "🔙 رجوع للدرس", "callback_data": "dn:%s:%d" % (level, n)}]]
         if kind in ("wk", "wa"):
             message_id = data.get(book)
