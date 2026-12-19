@@ -915,7 +915,100 @@ def group_send_item(bot, chat_id, tid, item, reply_to=None):
         esc(item["name"]), esc(item["size"]), file_link(item["id"])), reply_to=reply_to)
 
 
+def parse_german_start_payload(payload):
+    """بيقرا حمولة /start اللي جاية من زر الجروب: de_A1_1."""
+    m = re.match(r"^de_(A1|A2)_(\d{1,2})$", (payload or "").strip(), re.I)
+    if not m:
+        return None
+    level = m.group(1).upper()
+    n = int(m.group(2))
+    if not (1 <= n <= 12):
+        return None
+    return level, n
+
+
+def parse_german_lesson_request(text):
+    """بيستخرج (المستوى، رقم الليكسيون) من طلب زي «a1 الدرس الاول».
+    بيرجع None لو الرسالة مش طلب درس ألماني، عشان البحث العادي يفضل زي ما هو."""
+    if not text:
+        return None
+    low = text.lower()
+    # المستوى: a1 / a2 / a 1
+    level = None
+    for cand in ("a1", "a2"):
+        if re.search(r"(?<![a-z0-9])a\s?%s(?![0-9])" % cand[1], low):
+            level = cand.upper()
+            break
+    if not level:
+        return None
+    # أرقام عربية-هندية (١٢) أو لاتينية (12)
+    norm = text.translate(str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "01234567890123456789"))
+    has_lesson_cue = bool(re.search(r"درس|ليكسيون|lektion", low))
+    # الأعداد الترتيبية، الأطول الأول
+    ordinals = [
+        (("الثاني عشر", "التاني عشر", "الحادي عشر", "الحادى عشر"), 12),
+        (("الحادي عشر", "الحادى عشر"), 11),
+        (("الاول", "الأول", "اول", "أول"), 1),
+        (("الثاني", "التاني", "تاني"), 2),
+        (("الثالث", "التالت", "تالت"), 3),
+        (("الرابع", "رابع"), 4),
+        (("الخامس", "خامس"), 5),
+        (("السادس", "سادس"), 6),
+        (("السابع", "سابع"), 7),
+        (("الثامن", "تامن", "الثمن"), 8),
+        (("التاسع", "تاسع"), 9),
+        (("العاشر", "عاشر"), 10),
+    ]
+    n = None
+    if "الثاني عشر" in text or "التاني عشر" in text:
+        n = 12
+    elif "الحادي عشر" in text or "الحادى عشر" in text:
+        n = 11
+    if n is None:
+        for words, value in ordinals:
+            if any(w in text for w in words):
+                n = value
+                break
+    if n is None:
+        m = re.search(r"(?:درس|ليكسيون|lektion)\s*(\d{1,2})", norm, re.I)
+        if m:
+            n = int(m.group(1))
+        elif has_lesson_cue:
+            m = re.search(r"\b(\d{1,2})\b", norm)
+            if m:
+                n = int(m.group(1))
+    if n is None or not (1 <= n <= 12):
+        return None
+    return level, n
+
+
+def group_lesson_reply(bot, chat_id, level, n, reply_to=None):
+    """في الجروب: بنبعت زر بيفتح الدرس في الشات الخاص، مش الملفات نفسها."""
+    lesson = de_lesson(level, n)
+    if not lesson:
+        return False
+    title = "%s · Lektion %d — %s" % (level, n, lesson.get("title") or "")
+    payload = "de_%s_%d" % (level, n)
+    url = "https://t.me/%s?start=%s" % (bot.username or "", payload)
+    text = ("🇩🇪 <b>%s</b>\n"
+            "افتح الدرس في الشات الخاص، وهتلاقي الصفحات والصوتيات والجلوسار والاختبار." % esc(title))
+    bot.send(chat_id, text, [[{"text": "📂 افتح الدرس في الشات الخاص", "url": url}]],
+             reply_to=reply_to)
+    return True
+
+
+def view_de_lesson_link(level, n):
+    """يفتح الليكسيون اللي جاي من لينك /start de_A1_1 بعد التأكد من العضوية."""
+    if not de_lesson(level, n):
+        return ("الليكسيون ده مش موجود.",
+                [[{"text": "🔙 رجوع", "callback_data": "de"}]])
+    return view_de_lesson(level, n)
+
+
 def group_reply(bot, terms, chat_id, query, reply_to=None):
+    requested = parse_german_lesson_request(query)
+    if requested and group_lesson_reply(bot, chat_id, requested[0], requested[1], reply_to=reply_to):
+        return
     hits = search_terms(terms, query)[:GROUP_RESULTS]
     if not hits:
         bot.send(chat_id, ("مفيش نتائج لـ «%s».\n"
@@ -1070,6 +1163,16 @@ def handle_update(bot, terms, update, state):
         command = text.split()[0].split("@")[0].lower()
         args = text[len(text.split()[0]):].strip()
         if command in ("/start", "/menu", "/terms"):
+            link = parse_german_start_payload(args)
+            if link:
+                if not can_access_german(bot, chat_id, chat_id):
+                    bot.send(chat_id, "الكورس لأعضاء جروب 🇪🇬Deutsch Gemeinsam🇩🇪.\n"
+                                     "لو أنت عضو، جرّب تاني بعد شوية.",
+                             [[{"text": "🏠 القائمة", "callback_data": "home"}]])
+                    return
+                body, kb = view_de_lesson_link(link[0], link[1])
+                bot.send(chat_id, body, kb)
+                return
             body, kb = view_main(terms)
             bot.send(chat_id, body, kb)
         elif command == "/help":
