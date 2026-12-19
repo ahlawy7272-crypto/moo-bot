@@ -300,7 +300,7 @@ _md = _j2.load(open('data/menschen_lessons.json', encoding='utf-8'))
 _ml = _md["lessons"]
 B.MENSCHEN_LESSONS.update(_ml)
 B.MENSCHEN_LEVELS.update(_md["levels"])
-assert len(_ml) == 12, len(_ml)
+assert len(_ml) == 24, len(_ml)
 assert _md["levels"]["A1.1"]["lessons"] == list(range(1, 13))
 for _k, _v in _ml.items():
     for _b in ("kb", "ab"):
@@ -352,6 +352,23 @@ _ltv, _lkv = B.view_ms_lesson("A1.1", "11")
 assert u"87" in _ltv and u"ناقصة" in _ltv, _ltv
 _lts, _lks = B.view_ms_lesson("A1.1", "7")
 assert u"56" in _lts, _lts
+
+# A1.2: نفس الفحص، 12 ليكسيون (13-24)، مفيش صفحة ناقصة
+assert _md["levels"]["A1.2"]["lessons"] == list(range(13, 25))
+_lt12, _lk12 = B.view_ms_level("A1.2")
+_rows12 = [r[0]["callback_data"] for r in _lk12 if r[0].get("callback_data", "").startswith("msl:")]
+assert _rows12 == ["msl:A1.2:%d" % n for n in range(13, 25)], _rows12
+_l19, _k19 = B.view_ms_lesson("A1.2", "19")
+assert u"41-44" in _l19 and u"54-59" in _l19, _l19
+assert u"ناقصة" not in _l19, _l19
+_l24, _k24 = B.view_ms_lesson("A1.2", "24")
+assert u"65-68" in _l24 and u"90-95" in _l24, _l24
+_cb12 = [r[0].get("callback_data") for r in _k24 if r[0].get("callback_data")]
+assert "msd:A1.2:24:kb" in _cb12 and "msd:A1.2:24:ab" in _cb12, _cb12
+_lt5b, _lk5b = B.view_de_extra()
+_cb5b = [r[0].get("callback_data") for r in _lk5b if r[0].get("callback_data")]
+assert "dms:A1.1" in _cb5b and "dms:A1.2" in _cb5b, _cb5b
+check("dms:A1.2", _lt12, _lk12)
 
 print("\nPROBLEMS:", problems or "none")
 sys.exit(1 if problems else 0)

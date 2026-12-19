@@ -18,13 +18,32 @@
     11,
     12
    ]
+  },
+  "A1.2": {
+   "label": "A1.2 — Menschen (A1.2)",
+   "lessons": [
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24
+   ]
   }
  },
  "verified": {
   "checked_on": "2026-12-19",
   "method": "أول وآخر صفحة مطبوعة من كل ملف، بالعين مش بالتخمين",
   "kb_all": true,
-  "ab_note": "مدى الأربيتبوخ من الفحص البصري السابق؛ L7 وL11 ناقصين صفحة."
+  "ab_note": "مدى الأربيتبوخ من الفحص البصري السابق؛ L7 وL11 ناقصين صفحة.",
+  "ab_all": true,
+  "a12_note": "A1.2: 24 ملف اتفحصوا كلهم — كورسبوخ 4 صفحات وأربيتبوخ 6 صفحات لكل درس، مفيش صفحة ناقصة. أرقام الصفحات جوّه كتاب A1.2 نفسه."
  },
  "lesson_titles": {},
  "lessons": {
@@ -291,6 +310,270 @@
     "size": 2909743,
     "message_id": 547,
     "caption": "Menschen A1.1 · Lektion 12 · Übungsbuch",
+    "printed_pages": "90-95",
+    "pdf_pages": 6,
+    "verified": true
+   }
+  },
+  "A1.2:13": {
+   "kb": {
+    "name": "A1.2_L13_KB.pdf",
+    "file_id": "BQACAgQAAyEGAAMBUidaMQACAjFrJn9I2RZDBFs4pXkzHTDtRQ6zHQACZyQAAvA8OVFRP33JeYPO3T0E",
+    "size": 2227873,
+    "message_id": 561,
+    "caption": "Menschen A1.2 · Lektion 13 · Kursbuch",
+    "printed_pages": "9-12",
+    "pdf_pages": 4,
+    "verified": true
+   },
+   "ab": {
+    "name": "A1.2_L13_AB.pdf",
+    "file_id": "BQACAgQAAyEGAAMBUidaMQACAjJrJn9JwWrmO3Psx4wqXGyIf-zV3AACaCQAAvA8OVF-iRLkchABjD0E",
+    "size": 2037596,
+    "message_id": 562,
+    "caption": "Menschen A1.2 · Lektion 13 · Übungsbuch",
+    "printed_pages": "6-11",
+    "pdf_pages": 6,
+    "verified": true
+   }
+  },
+  "A1.2:14": {
+   "kb": {
+    "name": "A1.2_L14_KB.pdf",
+    "file_id": "BQACAgQAAyEGAAMBUidaMQACAjNrJn9LP3uZNT0DTZNuwG0gZ1zsiwACaSQAAvA8OVFsuLA_EW7CTj0E",
+    "size": 1510479,
+    "message_id": 563,
+    "caption": "Menschen A1.2 · Lektion 14 · Kursbuch",
+    "printed_pages": "13-16",
+    "pdf_pages": 4,
+    "verified": true
+   },
+   "ab": {
+    "name": "A1.2_L14_AB.pdf",
+    "file_id": "BQACAgQAAyEGAAMBUidaMQACAjRrJn9Na_24JQ5PAAHl7d8j3b6_txsAAmokAALwPDlRRm9ST_i_4W89BA",
+    "size": 3053334,
+    "message_id": 564,
+    "caption": "Menschen A1.2 · Lektion 14 · Übungsbuch",
+    "printed_pages": "12-17",
+    "pdf_pages": 6,
+    "verified": true
+   }
+  },
+  "A1.2:15": {
+   "kb": {
+    "name": "A1.2_L15_KB.pdf",
+    "file_id": "BQACAgQAAyEGAAMBUidaMQACAjVrJn9pKnLsQKLkHyY0JRauSHqH_wACayQAAvA8OVG7nXNVRJADiT0E",
+    "size": 2412599,
+    "message_id": 565,
+    "caption": "Menschen A1.2 · Lektion 15 · Kursbuch",
+    "printed_pages": "17-20",
+    "pdf_pages": 4,
+    "verified": true
+   },
+   "ab": {
+    "name": "A1.2_L15_AB.pdf",
+    "file_id": "BQACAgQAAyEGAAMBUidaMQACAjZrJn9raqLdqjVo1IadUKZlvXasTAACbCQAAvA8OVHNwF6lemN-4z0E",
+    "size": 2449325,
+    "message_id": 566,
+    "caption": "Menschen A1.2 · Lektion 15 · Übungsbuch",
+    "printed_pages": "18-23",
+    "pdf_pages": 6,
+    "verified": true
+   }
+  },
+  "A1.2:16": {
+   "kb": {
+    "name": "A1.2_L16_KB.pdf",
+    "file_id": "BQACAgQAAyEGAAMBUidaMQACAjdrJn9twVUCavzYiq9kp7tQZzbT9AACbSQAAvA8OVEZ2qp8NqcGRT0E",
+    "size": 2846402,
+    "message_id": 567,
+    "caption": "Menschen A1.2 · Lektion 16 · Kursbuch",
+    "printed_pages": "25-28",
+    "pdf_pages": 4,
+    "verified": true
+   },
+   "ab": {
+    "name": "A1.2_L16_AB.pdf",
+    "file_id": "BQACAgQAAyEGAAMBUidaMQACAjhrJn9u0SDyvcRuiLS2uTf5thlLyAACbiQAAvA8OVEGDYsgAAFL4_w9BA",
+    "size": 2171398,
+    "message_id": 568,
+    "caption": "Menschen A1.2 · Lektion 16 · Übungsbuch",
+    "printed_pages": "30-35",
+    "pdf_pages": 6,
+    "verified": true
+   }
+  },
+  "A1.2:17": {
+   "kb": {
+    "name": "A1.2_L17_KB.pdf",
+    "file_id": "BQACAgQAAyEGAAMBUidaMQACAjlrJn9w8IGjwrq-Dvup4NzXIE5ACgACbyQAAvA8OVE9AWQwQY3TPT0E",
+    "size": 1972213,
+    "message_id": 569,
+    "caption": "Menschen A1.2 · Lektion 17 · Kursbuch",
+    "printed_pages": "29-32",
+    "pdf_pages": 4,
+    "verified": true
+   },
+   "ab": {
+    "name": "A1.2_L17_AB.pdf",
+    "file_id": "BQACAgQAAyEGAAMBUidaMQACAjprJn9yUCqq6434KYr8V4Gxa8YohgACcCQAAvA8OVFhKMbw1R1gYT0E",
+    "size": 2584969,
+    "message_id": 570,
+    "caption": "Menschen A1.2 · Lektion 17 · Übungsbuch",
+    "printed_pages": "36-41",
+    "pdf_pages": 6,
+    "verified": true
+   }
+  },
+  "A1.2:18": {
+   "kb": {
+    "name": "A1.2_L18_KB.pdf",
+    "file_id": "BQACAgQAAyEGAAMBUidaMQACAjtrJn-O2eSJ4K0mqacyBFXm0aPGIgACcyQAAvA8OVFNh28l_U39IT0E",
+    "size": 2700878,
+    "message_id": 571,
+    "caption": "Menschen A1.2 · Lektion 18 · Kursbuch",
+    "printed_pages": "33-36",
+    "pdf_pages": 4,
+    "verified": true
+   },
+   "ab": {
+    "name": "A1.2_L18_AB.pdf",
+    "file_id": "BQACAgQAAyEGAAMBUidaMQACAjxrJn-QCPr4j6CWmA10SVNG-p5azAACdCQAAvA8OVHF0KaINBZyhD0E",
+    "size": 2240312,
+    "message_id": 572,
+    "caption": "Menschen A1.2 · Lektion 18 · Übungsbuch",
+    "printed_pages": "42-47",
+    "pdf_pages": 6,
+    "verified": true
+   }
+  },
+  "A1.2:19": {
+   "kb": {
+    "name": "A1.2_L19_KB.pdf",
+    "file_id": "BQACAgQAAyEGAAMBUidaMQACAj1rJn-SKxwb_Kz3OtO-H7CHZ9xZMgACdSQAAvA8OVH49NbE9sRnQT0E",
+    "size": 3167255,
+    "message_id": 573,
+    "caption": "Menschen A1.2 · Lektion 19 · Kursbuch",
+    "printed_pages": "41-44",
+    "pdf_pages": 4,
+    "verified": true
+   },
+   "ab": {
+    "name": "A1.2_L19_AB.pdf",
+    "file_id": "BQACAgQAAyEGAAMBUidaMQACAj5rJn-v-I_H1w-wNjatDAvVh0HcWQACdiQAAvA8OVEY4vh8k2L9iT0E",
+    "size": 2375593,
+    "message_id": 574,
+    "caption": "Menschen A1.2 · Lektion 19 · Übungsbuch",
+    "printed_pages": "54-59",
+    "pdf_pages": 6,
+    "verified": true
+   }
+  },
+  "A1.2:20": {
+   "kb": {
+    "name": "A1.2_L20_KB.pdf",
+    "file_id": "BQACAgQAAyEGAAMBUidaMQACAj9rJn-xg_vc4f7qOQbedxg_sioWWQACdyQAAvA8OVGiT-2mTddPAAE9BA",
+    "size": 2339178,
+    "message_id": 575,
+    "caption": "Menschen A1.2 · Lektion 20 · Kursbuch",
+    "printed_pages": "45-48",
+    "pdf_pages": 4,
+    "verified": true
+   },
+   "ab": {
+    "name": "A1.2_L20_AB.pdf",
+    "file_id": "BQACAgQAAyEGAAMBUidaMQACAkBrJn-zxRXfHK6AZxmeQN0LGlI4qQACeCQAAvA8OVGLX52aP-G8OD0E",
+    "size": 1665293,
+    "message_id": 576,
+    "caption": "Menschen A1.2 · Lektion 20 · Übungsbuch",
+    "printed_pages": "60-65",
+    "pdf_pages": 6,
+    "verified": true
+   }
+  },
+  "A1.2:21": {
+   "kb": {
+    "name": "A1.2_L21_KB.pdf",
+    "file_id": "BQACAgQAAyEGAAMBUidaMQACAkFrJn-1UTrjdsOtq3ZjsCbf3tav8QACeSQAAvA8OVFCP9-7Z9bB6j0E",
+    "size": 3067509,
+    "message_id": 577,
+    "caption": "Menschen A1.2 · Lektion 21 · Kursbuch",
+    "printed_pages": "49-52",
+    "pdf_pages": 4,
+    "verified": true
+   },
+   "ab": {
+    "name": "A1.2_L21_AB.pdf",
+    "file_id": "BQACAgQAAyEGAAMBUidaMQACAkJrJn-2LpY1nXSywZg-I4MohhM-YgACeiQAAvA8OVHETCH46skoQT0E",
+    "size": 2285566,
+    "message_id": 578,
+    "caption": "Menschen A1.2 · Lektion 21 · Übungsbuch",
+    "printed_pages": "66-71",
+    "pdf_pages": 6,
+    "verified": true
+   }
+  },
+  "A1.2:22": {
+   "kb": {
+    "name": "A1.2_L22_KB.pdf",
+    "file_id": "BQACAgQAAyEGAAMBUidaMQACAkNrJn-4hCk2BL8j7HMgP4dE2M6sugACeyQAAvA8OVGW8Nsn59OlWz0E",
+    "size": 2586226,
+    "message_id": 579,
+    "caption": "Menschen A1.2 · Lektion 22 · Kursbuch",
+    "printed_pages": "57-60",
+    "pdf_pages": 4,
+    "verified": true
+   },
+   "ab": {
+    "name": "A1.2_L22_AB.pdf",
+    "file_id": "BQACAgQAAyEGAAMBUidaMQACAkRrJn-6fhlsS_FwAcUjXiHYlgL3kgACfCQAAvA8OVEp97TCaSgTzz0E",
+    "size": 2329464,
+    "message_id": 580,
+    "caption": "Menschen A1.2 · Lektion 22 · Übungsbuch",
+    "printed_pages": "78-83",
+    "pdf_pages": 6,
+    "verified": true
+   }
+  },
+  "A1.2:23": {
+   "kb": {
+    "name": "A1.2_L23_KB.pdf",
+    "file_id": "BQACAgQAAyEGAAMBUidaMQACAkVrJn-8N113dp76G22qRcKROATFzwACfSQAAvA8OVGx5exxcbyBPz0E",
+    "size": 2103836,
+    "message_id": 581,
+    "caption": "Menschen A1.2 · Lektion 23 · Kursbuch",
+    "printed_pages": "61-64",
+    "pdf_pages": 4,
+    "verified": true
+   },
+   "ab": {
+    "name": "A1.2_L23_AB.pdf",
+    "file_id": "BQACAgQAAyEGAAMBUidaMQACAkZrJn-9RuVlVvqhTbfEqCaoOdbFCAACfiQAAvA8OVHvfyDSTSAw7T0E",
+    "size": 2169730,
+    "message_id": 582,
+    "caption": "Menschen A1.2 · Lektion 23 · Übungsbuch",
+    "printed_pages": "84-89",
+    "pdf_pages": 6,
+    "verified": true
+   }
+  },
+  "A1.2:24": {
+   "kb": {
+    "name": "A1.2_L24_KB.pdf",
+    "file_id": "BQACAgQAAyEGAAMBUidaMQACAkdrJn-_VnkY8TefBhUBoBky3G1DjwACfyQAAvA8OVE8RdyNw9MbcT0E",
+    "size": 2295549,
+    "message_id": 583,
+    "caption": "Menschen A1.2 · Lektion 24 · Kursbuch",
+    "printed_pages": "65-68",
+    "pdf_pages": 4,
+    "verified": true
+   },
+   "ab": {
+    "name": "A1.2_L24_AB.pdf",
+    "file_id": "BQACAgQAAyEGAAMBUidaMQACAkhrJn_kAks6b1mmWbtvBmWC0MmWYgACgCQAAvA8OVFjWyHokAaEsD0E",
+    "size": 2547911,
+    "message_id": 584,
+    "caption": "Menschen A1.2 · Lektion 24 · Übungsbuch",
     "printed_pages": "90-95",
     "pdf_pages": 6,
     "verified": true
