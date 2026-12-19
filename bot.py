@@ -537,7 +537,7 @@ BOOK_AR = {"kb": "كتاب الشرح", "ab": "كتاب التمارين"}
 
 def book_label(book):
     """الاسم الألماني | الترجمة — زي Kursbuch | كتاب الشرح."""
-    name = "Kursbuch" if book == "kb" else "Arbeitsbuch"
+    name = "Kursbuch" if book == "kb" else "Übungsbuch"
     return "%s | %s" % (name, BOOK_AR[book])
 
 
@@ -559,7 +559,7 @@ def view_de_lesson(level, n):
         pages = lesson.get(book + "_pages")
         detail = "ص %s" % ltr_pages(pages) if pages else "صفحات الدرس"
         lines.append("• %s: %s" % (book_label(book), detail))
-        page_buttons.append({"text": "%s %s · %s" % (icon, book_label(book), detail),
+        page_buttons.append({"text": "📄 PDF · %s · %s" % (book_label(book), detail),
                              "callback_data": "dg:%s:%d:%s" % (level, n, action)})
     if not page_buttons:
         lines.append("صفحات الدرس لوحدها لسه مش متاحة. لو محتاج الكتاب كامل، هتلاقيه تحت.")
@@ -602,10 +602,10 @@ def view_de_lesson(level, n):
     for button in page_buttons:
         rows.append([button])
     if lesson.get("kb_audio"):
-        rows.append([{"text": "🎧 %s (%d)" % (book_label("kb"), len(lesson["kb_audio"])),
+        rows.append([{"text": "🎧 أوديو · %s (%d)" % (book_label("kb"), len(lesson["kb_audio"])),
                       "callback_data": "dg:%s:%d:ka" % (level, lesson["n"])}])
     if lesson.get("ab_audio"):
-        rows.append([{"text": "🎧 %s (%d)" % (book_label("ab"), len(lesson["ab_audio"])),
+        rows.append([{"text": "🎧 أوديو · %s (%d)" % (book_label("ab"), len(lesson["ab_audio"])),
                       "callback_data": "dg:%s:%d:aa" % (level, lesson["n"])}])
     if vids:
         rows.append([{"text": "🎬 فيديو الشرح (%d)" % len(vids),
