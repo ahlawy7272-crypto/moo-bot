@@ -579,6 +579,31 @@ def deliver_ms_audio(bot, chat_id, key):
         return False
 
 
+def view_de_ms_videos(level):
+    """فيديوهات الشرح درس درس — لينكات متأكدة بس، ومفيش ملفات دروس."""
+    import json as _json
+    path = os.path.join(BASE_DIR, "data", "menschen_video_lessons.json")
+    with open(path, encoding="utf-8") as fh:
+        d = _json.load(fh)
+    lv = (d.get("levels") or {}).get(level) or {}
+    lessons = sorted((lv.get("lessons") or {}).items(), key=lambda kv: int(kv[0]))
+    if not lessons:
+        return ("لسه مفيش فيديوهات متأكدة للمستوى ده.",
+                [[{"text": "🔙 رجوع", "callback_data": "dgn"}]])
+    text = ("🎬 <b>فيديوهات الشرح · Menschen %s</b>\n\n"
+            "دروس ليها فيديو متأكد: <b>%d</b> من %d.\n"
+            "دي لينكات شرح بس — ملفات الدرس (PDF) لسه مش موجودة، والصوتيات بتنزل درس درس."
+            % (level, len(lessons), lv.get("total", 24)))
+    rows = []
+    for n, item in lessons:
+        title = item.get("title") or ""
+        if len(title) > 34:
+            title = title[:33] + "…"
+        rows.append([{"text": "▶️ Lektion %s — %s" % (n, title), "url": item["url"]}])
+    rows.append([{"text": "🔙 رجوع", "callback_data": "dgn"}])
+    return text, rows
+
+
 def view_de_extra():
     """قسم منفصل للشرح الإضافي: كتاب تاني، لينكات بس، مفيش ملفات."""
     text = ("📺 <b>شرح إضافي | هير ناصر</b>\n\n"
@@ -591,6 +616,9 @@ def view_de_extra():
         rows.append([{"text": "▶️ %s (%s فيديو)" % (label, count),
                       "url": "https://www.youtube.com/playlist?list=%s" % pid}])
     rows.append([{"text": "📺 القناة على يوتيوب", "url": EXTRA_CHANNEL}])
+    for _lvl in ("A1", "A2"):
+        rows.append([{"text": "🎬 فيديوهات الشرح — %s (درس درس)" % _lvl,
+                      "callback_data": "dmv:%s" % _lvl}])
     if ms_audio_keys("A1.1:L1"):
         rows.append([{"text": "🎧 صوتيات الدرس الأول — A1.1 (15 تراك)",
                       "callback_data": "msa:A1.1:L1"}])
@@ -1182,7 +1210,7 @@ def handle_update(bot, terms, update, state):
         chat_id = chat["id"]
         message_id = message.get("message_id")
         try:
-            if data in ("de", "de:nz", "de:ms", "soon", "dgn") or data.startswith(("dl:", "dn:", "dg:", "msa:", "msf:")):
+            if data in ("de", "de:nz", "de:ms", "soon", "dgn") or data.startswith(("dl:", "dn:", "dg:", "msa:", "msf:", "dmv:")):
                 if not can_access_german(bot, chat_id, (cb.get("from") or {}).get("id")):
                     bot.call("answerCallbackQuery", {
                         "callback_query_id": cb["id"], "show_alert": True,
@@ -1211,6 +1239,8 @@ def handle_update(bot, terms, update, state):
                             [[{"text": "🔙 رجوع", "callback_data": "de"}]])
             elif data == "dgn":
                 text, kb = view_de_extra()
+            elif data.startswith("dmv:"):
+                text, kb = view_de_ms_videos(data.split(":")[1])
             elif data.startswith("msa:"):
                 text, kb = view_ms_audio(data[4:])
             elif data.startswith("msf:"):

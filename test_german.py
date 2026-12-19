@@ -166,7 +166,7 @@ B.handle_update(bot, terms, {"callback_query": {"from": {"id": 1}, "id": "4", "d
 assert bot.sent and "Menschen" in bot.sent[-1][0], bot.sent[-1][0]
 ms_text, ms_kb = bot.sent[-1]
 assert "Netzwerk neu" not in " ".join(r[0].get("text", "") for r in ms_kb), ms_kb
-assert all("url" in r[0] or r[0].get("callback_data") == "de" for r in ms_kb), ms_kb
+assert all("url" in r[0] or r[0].get("callback_data") in ("de", "dmv:A1", "dmv:A2") for r in ms_kb), ms_kb
 
 # نفس القسم القديم بالكولباك القديم dgn لسه شغال
 bot = FakeBot()
@@ -279,6 +279,19 @@ _msf = [r[0]["callback_data"] for r in _ak if r[0].get("callback_data", "").star
 assert len(_msf) == 15 and len(set(_msf)) == 15, _msf
 _lt, _lk = B.view_de_extra()
 assert any("صوتيات الدرس الأول" in r[0].get("text", "") for r in _lk), _lk
+
+
+# فيديوهات الشرح درس درس: 24 لكل مستوى، لينكات حقيقية، ومفيش B1
+_vt, _vk = B.view_de_ms_videos("A1")
+assert "24" in _vt, _vt
+_vids = [r[0] for r in _vk if "url" in r[0]]
+assert len(_vids) == 24, len(_vids)
+assert all("youtube.com/watch?v=" in b["url"] for b in _vids), _vids[:2]
+assert [int(b["text"].split()[2]) for b in _vids] == list(range(1, 25)), "lesson order"
+_lt2, _lk2 = B.view_de_extra()
+_cb2 = [r[0].get("callback_data") for r in _lk2 if "callback_data" in r[0]]
+assert "dmv:A1" in _cb2 and "dmv:A2" in _cb2, _cb2
+assert "dmv:B1" not in _cb2, _cb2
 
 print("\nPROBLEMS:", problems or "none")
 sys.exit(1 if problems else 0)
