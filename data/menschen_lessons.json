@@ -1,0 +1,33 @@
+{
+ "source": "MoO Storage (private) — uploaded 2026-12-19",
+ "note": "ملفات دروس منفصلة من مجلد Mohamed على Drive، مش مقصوصة من النسخ المحمية.",
+ "verified": {
+  "A1.1:1": {
+   "kb_pages": "9-12",
+   "ab_pages": "6-11",
+   "checked": "أول وآخر صفحة من الملفين"
+  }
+ },
+ "lessons": {
+  "A1.1:1": {
+   "kb": {
+    "name": "A1.1_L01_KB_p9-12.pdf",
+    "file_id": "BQACAgQAAyEGAAMBUidaMQACAhNrJntjGO7biy3bdG1Tv6XkwoPi-gACPCQAAvA8OVEIo-uuqigDez0E",
+    "size": 2705091,
+    "message_id": 531,
+    "caption": "Menschen A1.1 · Lektion 1 · Kursbuch · ص 9-12",
+    "printed_pages": "9-12",
+    "pdf_pages": 4
+   },
+   "ab": {
+    "name": "A1.1_L01_AB_p6-11.pdf",
+    "file_id": "BQACAgQAAyEGAAMBUidaMQACAhRrJntlOX5AKINOVbvucqk03fPLBAACPSQAAvA8OVEckIKPJHb-xj0E",
+    "size": 2848654,
+    "message_id": 532,
+    "caption": "Menschen A1.1 · Lektion 1 · Übungsbuch · ص 6-11",
+    "printed_pages": "6-11",
+    "pdf_pages": 6
+   }
+  }
+ }
+}

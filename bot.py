@@ -37,6 +37,7 @@ ALIASES = {}
 GERMAN = {}
 SLICES = {}
 MENSCHEN_AUDIO = {}
+MENSCHEN_LESSONS = {}
 VIDEOS = {}
 QUIZ = {}
 OFFSET_COMMIT_EVERY = 1200
@@ -604,6 +605,47 @@ def view_de_ms_videos(level):
     return text, rows
 
 
+def ms_lesson_key(level_code, lesson_no):
+    return "%s:%s" % (level_code, lesson_no)
+
+
+def view_ms_lesson(level_code, lesson_no):
+    """ملفات درس واحد (كورسبوخ + أربيتبوخ) — ملفات منفصلة، مش الكتاب كامل."""
+    key = ms_lesson_key(level_code, lesson_no)
+    item = MENSCHEN_LESSONS.get(key)
+    if not item:
+        return ("لسه مفيش ملفات متأكدة للدرس ده.",
+                [[{"text": "🔙 رجوع", "callback_data": "dgn"}]])
+    kb, ab = item.get("kb"), item.get("ab")
+    lines = ["📚 <b>ملفات Menschen %s · Lektion %s</b>" % (level_code, lesson_no), ""]
+    if kb:
+        lines.append("• Kursbuch | كتاب الشرح · ص %s · %d صفحات" % (kb.get("printed_pages"), kb.get("pdf_pages")))
+    if ab:
+        lines.append("• Übungsbuch | كتاب التمارين · ص %s · %d صفحات" % (ab.get("printed_pages"), ab.get("pdf_pages")))
+    lines.append("")
+    lines.append("دي صفحات الدرس بس من الملفات اللي بعتها الدكتور، مش الكتاب كامل.")
+    rows = []
+    if kb:
+        rows.append([{"text": "📄 Kursbuch · Lektion %s" % lesson_no,
+                      "callback_data": "msd:%s:kb" % key}])
+    if ab:
+        rows.append([{"text": "📄 Übungsbuch · Lektion %s" % lesson_no,
+                      "callback_data": "msd:%s:ab" % key}])
+    rows.append([{"text": "🔙 رجوع", "callback_data": "dgn"}])
+    return "\n".join(lines), rows
+
+
+def deliver_ms_lesson_file(bot, chat_id, key, book):
+    item = (MENSCHEN_LESSONS.get(key) or {}).get(book)
+    if not item or not item.get("file_id"):
+        return False
+    try:
+        bot.send_document(chat_id, item["file_id"], item.get("caption") or item.get("name") or "")
+        return True
+    except Exception:
+        return False
+
+
 def view_de_extra():
     """قسم منفصل للشرح الإضافي: كتاب تاني، لينكات بس، مفيش ملفات."""
     text = ("📺 <b>شرح إضافي | هير ناصر</b>\n\n"
@@ -622,6 +664,9 @@ def view_de_extra():
     if ms_audio_keys("A1.1:L1"):
         rows.append([{"text": "🎧 صوتيات الدرس الأول — A1.1 (15 تراك)",
                       "callback_data": "msa:A1.1:L1"}])
+    if MENSCHEN_LESSONS.get("A1.1:1"):
+        rows.append([{"text": "📚 ملفات الدرس الأول — A1.1 (Kursbuch + Übungsbuch)",
+                      "callback_data": "msl:A1.1:1"}])
     rows.append([{"text": "🔙 رجوع", "callback_data": "de"}])
     return text, rows
 
@@ -1210,7 +1255,7 @@ def handle_update(bot, terms, update, state):
         chat_id = chat["id"]
         message_id = message.get("message_id")
         try:
-            if data in ("de", "de:nz", "de:ms", "soon", "dgn") or data.startswith(("dl:", "dn:", "dg:", "msa:", "msf:", "dmv:")):
+            if data in ("de", "de:nz", "de:ms", "soon", "dgn") or data.startswith(("dl:", "dn:", "dg:", "msa:", "msf:", "dmv:", "msl:", "msd:")):
                 if not can_access_german(bot, chat_id, (cb.get("from") or {}).get("id")):
                     bot.call("answerCallbackQuery", {
                         "callback_query_id": cb["id"], "show_alert": True,
@@ -1241,6 +1286,16 @@ def handle_update(bot, terms, update, state):
                 text, kb = view_de_extra()
             elif data.startswith("dmv:"):
                 text, kb = view_de_ms_videos(data.split(":")[1])
+            elif data.startswith("msl:"):
+                _p = data.split(":")
+                text, kb = view_ms_lesson(_p[1], _p[2])
+            elif data.startswith("msd:"):
+                _p = data.split(":")
+                bot.call("answerCallbackQuery", {"callback_query_id": cb["id"],
+                                                 "text": "ثانية واحدة…"})
+                if not deliver_ms_lesson_file(bot, chat_id, "%s:%s" % (_p[1], _p[2]), _p[3]):
+                    bot.send_message(chat_id, "مش قادر أبعت الملف ده دلوقتي، جرّب تاني.")
+                return
             elif data.startswith("msa:"):
                 text, kb = view_ms_audio(data[4:])
             elif data.startswith("msf:"):
@@ -1486,6 +1541,7 @@ def main():
     VIDEOS.update(load_json_data("german_videos.json"))
     QUIZ.update(load_json_data("german_quiz.json"))
     MENSCHEN_AUDIO.update(load_json_data("menschen_audio.json").get("tracks") or {})
+    MENSCHEN_LESSONS.update(load_json_data("menschen_lessons.json").get("lessons") or {})
     print("german slices: %d, video lessons: %d" % (
         len(SLICES), sum(len(v) for v in (VIDEOS.get("levels") or {}).values())), flush=True)
     print("aliases: %d" % len(ALIASES), flush=True)

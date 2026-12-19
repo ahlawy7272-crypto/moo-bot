@@ -293,5 +293,20 @@ _cb2 = [r[0].get("callback_data") for r in _lk2 if "callback_data" in r[0]]
 assert "dmv:A1" in _cb2 and "dmv:A2" in _cb2, _cb2
 assert "dmv:B1" not in _cb2, _cb2
 
+
+# ملفات درس واحد: كورسبوخ + أربيتبوخ، صفحات متأكدة، مفيش ZIP
+import json as _j2
+_ml = _j2.load(open('data/menschen_lessons.json', encoding='utf-8'))["lessons"]
+B.MENSCHEN_LESSONS.update(_ml)
+assert "A1.1:1" in _ml, _ml.keys()
+_lt3, _lk3 = B.view_ms_lesson("A1.1", "1")
+assert "9-12" in _lt3 and "6-11" in _lt3, _lt3
+_msd = [r[0]["callback_data"] for r in _lk3 if r[0].get("callback_data", "").startswith("msd:")]
+assert _msd == ["msd:A1.1:1:kb", "msd:A1.1:1:ab"], _msd
+_lt4, _lk4 = B.view_ms_lesson("A1.1", "5")
+assert "لسه مفيش ملفات" in _lt4, _lt4
+_lt5, _lk5 = B.view_de_extra()
+assert any("ملفات الدرس الأول" in r[0].get("text", "") for r in _lk5), _lk5
+
 print("\nPROBLEMS:", problems or "none")
 sys.exit(1 if problems else 0)
