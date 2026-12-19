@@ -1,6 +1,25 @@
 {
- "source": "MoO Storage (private) — uploaded 2026-12-19",
- "note": "ملفات دروس منفصلة من مجلد Mohamed على Drive، مش مقصوصة من النسخ المحمية.",
+ "source": "MoO Storage (private) — الملفات المقسمة من مجلد Mohamed على Drive",
+ "note": "ملفات دروس منفصلة من مجلد Mohamed (الدروس مقسمة)، مش مقصوصة من النسخ المحمية. التنزيل درس درس.",
+ "levels": {
+  "A1.1": {
+   "label": "A1 — Menschen (A1.1)",
+   "lessons": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ]
+  }
+ },
  "verified": {
   "A1.1:1": {
    "kb_pages": "9-12",
@@ -8,24 +27,247 @@
    "checked": "أول وآخر صفحة من الملفين"
   }
  },
+ "lesson_titles": {},
  "lessons": {
   "A1.1:1": {
    "kb": {
-    "name": "A1.1_L01_KB_p9-12.pdf",
-    "file_id": "BQACAgQAAyEGAAMBUidaMQACAhNrJntjGO7biy3bdG1Tv6XkwoPi-gACPCQAAvA8OVEIo-uuqigDez0E",
-    "size": 2705091,
+    "name": "A1.1_L01_KB.pdf",
+    "file_id": "BQACAgQAAyEGAAMBUidaMQACAdNrJXbN9MgCfbViS4K_ijty0XgUnQACbiMAAvA8MVEiFx16T8rZQT0E",
+    "size": null,
     "message_id": 531,
-    "caption": "Menschen A1.1 · Lektion 1 · Kursbuch · ص 9-12",
+    "caption": "Menschen A1.1 · Lektion 1 · Kursbuch",
     "printed_pages": "9-12",
     "pdf_pages": 4
    },
    "ab": {
-    "name": "A1.1_L01_AB_p6-11.pdf",
-    "file_id": "BQACAgQAAyEGAAMBUidaMQACAhRrJntlOX5AKINOVbvucqk03fPLBAACPSQAAvA8OVEckIKPJHb-xj0E",
+    "name": "A1.1_L01_AB.pdf",
+    "file_id": "BQACAgQAAyEGAAMBUidaMQACAjBrJn3fw_BuTVQC5By42HezszHpHwACXiQAAvA8OVF2vt2Z8BAj1D0E",
     "size": 2848654,
-    "message_id": 532,
-    "caption": "Menschen A1.1 · Lektion 1 · Übungsbuch · ص 6-11",
+    "message_id": 560,
+    "caption": "Menschen A1.1 · Lektion 1 · Übungsbuch",
     "printed_pages": "6-11",
+    "pdf_pages": 6
+   }
+  },
+  "A1.1:2": {
+   "kb": {
+    "name": "A1.1_L02_KB.pdf",
+    "file_id": "BQACAgQAAyEGAAMBUidaMQACAiRrJn08_EmINRgWC8Lvwul3v1K8qwACUCQAAvA8OVGgeKesQAxPJj0E",
+    "size": 2988039,
+    "message_id": 548,
+    "caption": "Menschen A1.1 · Lektion 2 · Kursbuch",
+    "printed_pages": null,
+    "pdf_pages": 4
+   },
+   "ab": {
+    "name": "A1.1_L02_AB.pdf",
+    "file_id": "BQACAgQAAyEGAAMBUidaMQACAi9rJn3bLvVcRbFufHhRrKjeNdBD-wACXSQAAvA8OVG9SdFPyyzSFD0E",
+    "size": 2888188,
+    "message_id": 559,
+    "caption": "Menschen A1.1 · Lektion 2 · Übungsbuch",
+    "printed_pages": "12-17",
+    "pdf_pages": 6
+   }
+  },
+  "A1.1:3": {
+   "kb": {
+    "name": "A1.1_L03_KB.pdf",
+    "file_id": "BQACAgQAAyEGAAMBUidaMQACAiVrJn0-a9siEe5i9D6Mdw3o8bb75QACUiQAAvA8OVEQ__vi2EKpXj0E",
+    "size": 3037043,
+    "message_id": 549,
+    "caption": "Menschen A1.1 · Lektion 3 · Kursbuch",
+    "printed_pages": null,
+    "pdf_pages": 4
+   },
+   "ab": {
+    "name": "A1.1_L03_AB.pdf",
+    "file_id": "BQACAgQAAyEGAAMBUidaMQACAhprJnzbJFSvbRoEb38o3kiwTdVdXgACRiQAAvA8OVGw4xcZh2tvMD0E",
+    "size": 3027743,
+    "message_id": 538,
+    "caption": "Menschen A1.1 · Lektion 3 · Übungsbuch",
+    "printed_pages": "18-23",
+    "pdf_pages": 6
+   }
+  },
+  "A1.1:4": {
+   "kb": {
+    "name": "A1.1_L04_KB.pdf",
+    "file_id": "BQACAgQAAyEGAAMBUidaMQACAiZrJn1b7opd5TK2xQmE-xerU-D7pQACUyQAAvA8OVFU8MYxQWdpNT0E",
+    "size": 2921584,
+    "message_id": 550,
+    "caption": "Menschen A1.1 · Lektion 4 · Kursbuch",
+    "printed_pages": null,
+    "pdf_pages": 4
+   },
+   "ab": {
+    "name": "A1.1_L04_AB.pdf",
+    "file_id": "BQACAgQAAyEGAAMBUidaMQACAhtrJnzcwkn8ULkRWcqOIzAIWV5A9AACRyQAAvA8OVEBy37Z9S52yj0E",
+    "size": 2558195,
+    "message_id": 539,
+    "caption": "Menschen A1.1 · Lektion 4 · Übungsbuch",
+    "printed_pages": "30-35",
+    "pdf_pages": 6
+   }
+  },
+  "A1.1:5": {
+   "kb": {
+    "name": "A1.1_L05_KB.pdf",
+    "file_id": "BQACAgQAAyEGAAMBUidaMQACAidrJn1d5d4UjYOG1V38KjqAUa46bwACVCQAAvA8OVGhhQhPcHUDRj0E",
+    "size": 2883311,
+    "message_id": 551,
+    "caption": "Menschen A1.1 · Lektion 5 · Kursbuch",
+    "printed_pages": null,
+    "pdf_pages": 4
+   },
+   "ab": {
+    "name": "A1.1_L05_AB.pdf",
+    "file_id": "BQACAgQAAyEGAAMBUidaMQACAhxrJnzeq9ZtyEUTXDAsCV7V2HyICQACSCQAAvA8OVHp3CYvUi1SXT0E",
+    "size": 2396490,
+    "message_id": 540,
+    "caption": "Menschen A1.1 · Lektion 5 · Übungsbuch",
+    "printed_pages": "36-41",
+    "pdf_pages": 6
+   }
+  },
+  "A1.1:6": {
+   "kb": {
+    "name": "A1.1_L06_KB.pdf",
+    "file_id": "BQACAgQAAyEGAAMBUidaMQACAihrJn1fKOecBAEXuBH2-wJOBPlqKgACVSQAAvA8OVHOAAEh1i-43M09BA",
+    "size": 1143631,
+    "message_id": 552,
+    "caption": "Menschen A1.1 · Lektion 6 · Kursbuch",
+    "printed_pages": null,
+    "pdf_pages": 4
+   },
+   "ab": {
+    "name": "A1.1_L06_AB.pdf",
+    "file_id": "BQACAgQAAyEGAAMBUidaMQACAh1rJnz2bEEgQK6-e-b75yEuzoMrOQACSSQAAvA8OVG2cKAXcaHm8j0E",
+    "size": 817587,
+    "message_id": 541,
+    "caption": "Menschen A1.1 · Lektion 6 · Übungsbuch",
+    "printed_pages": "42-47",
+    "pdf_pages": 6
+   }
+  },
+  "A1.1:7": {
+   "kb": {
+    "name": "A1.1_L07_KB.pdf",
+    "file_id": "BQACAgQAAyEGAAMBUidaMQACAilrJn1hm7nFGH4BudSaQRDAbno10wACViQAAvA8OVG6KOiqvYha5T0E",
+    "size": 3295258,
+    "message_id": 553,
+    "caption": "Menschen A1.1 · Lektion 7 · Kursbuch",
+    "printed_pages": null,
+    "pdf_pages": 4
+   },
+   "ab": {
+    "name": "A1.1_L07_AB.pdf",
+    "file_id": "BQACAgQAAyEGAAMBUidaMQACAh5rJnz4_sw77wxvcWRbKFeO97PAcgACSiQAAvA8OVGdZKb_glvydT0E",
+    "size": 2328193,
+    "message_id": 542,
+    "caption": "Menschen A1.1 · Lektion 7 · Übungsbuch",
+    "printed_pages": "54-59",
+    "pdf_pages": 5,
+    "gap_note": "السكان فيه 5 صفحات بس، والمدى المعروف 54-59 = 6 صفحات: صفحة واحدة ناقصة."
+   }
+  },
+  "A1.1:8": {
+   "kb": {
+    "name": "A1.1_L08_KB.pdf",
+    "file_id": "BQACAgQAAyEGAAMBUidaMQACAiprJn1jJ5cDuzJNX7GKQPrVpJI1WQACVyQAAvA8OVEh_GvQpwk9az0E",
+    "size": 2988004,
+    "message_id": 554,
+    "caption": "Menschen A1.1 · Lektion 8 · Kursbuch",
+    "printed_pages": null,
+    "pdf_pages": 4
+   },
+   "ab": {
+    "name": "A1.1_L08_AB.pdf",
+    "file_id": "BQACAgQAAyEGAAMBUidaMQACAh9rJn0VNbENz-K0gDDcwWAK6xK_3wACSyQAAvA8OVFmJHwre__N1j0E",
+    "size": 893573,
+    "message_id": 543,
+    "caption": "Menschen A1.1 · Lektion 8 · Übungsbuch",
+    "printed_pages": "60-65",
+    "pdf_pages": 6
+   }
+  },
+  "A1.1:9": {
+   "kb": {
+    "name": "A1.1_L09_KB.pdf",
+    "file_id": "BQACAgQAAyEGAAMBUidaMQACAitrJn2uFSH64j2m-8FpvY76gciregACWSQAAvA8OVEkx2CJQEkx2T0E",
+    "size": 3382472,
+    "message_id": 555,
+    "caption": "Menschen A1.1 · Lektion 9 · Kursbuch",
+    "printed_pages": null,
+    "pdf_pages": 4
+   },
+   "ab": {
+    "name": "A1.1_L09_AB.pdf",
+    "file_id": "BQACAgQAAyEGAAMBUidaMQACAiBrJn0XDwABVrghWC99wEPJNGS9PXoAAkwkAALwPDlRIf5uHKmcvL89BA",
+    "size": 2732041,
+    "message_id": 544,
+    "caption": "Menschen A1.1 · Lektion 9 · Übungsbuch",
+    "printed_pages": "66-71",
+    "pdf_pages": 6
+   }
+  },
+  "A1.1:10": {
+   "kb": {
+    "name": "A1.1_L10_KB.pdf",
+    "file_id": "BQACAgQAAyEGAAMBUidaMQACAixrJn2wq3F3fQyN3xDBmSaNYtB5nAACWiQAAvA8OVHffLd6iwH6OD0E",
+    "size": 2759319,
+    "message_id": 556,
+    "caption": "Menschen A1.1 · Lektion 10 · Kursbuch",
+    "printed_pages": null,
+    "pdf_pages": 4
+   },
+   "ab": {
+    "name": "A1.1_L10_AB.pdf",
+    "file_id": "BQACAgQAAyEGAAMBUidaMQACAiFrJn0Z2otgE1IR91BSjX5vSodKngACTSQAAvA8OVHHaR7HOS931j0E",
+    "size": 2704777,
+    "message_id": 545,
+    "caption": "Menschen A1.1 · Lektion 10 · Übungsbuch",
+    "printed_pages": "78-83",
+    "pdf_pages": 6
+   }
+  },
+  "A1.1:11": {
+   "kb": {
+    "name": "A1.1_L11_KB.pdf",
+    "file_id": "BQACAgQAAyEGAAMBUidaMQACAi1rJn3HCvrR5iEZy1NbCQTXLklOFQACWyQAAvA8OVFjI8plJhIqUT0E",
+    "size": 3082008,
+    "message_id": 557,
+    "caption": "Menschen A1.1 · Lektion 11 · Kursbuch",
+    "printed_pages": null,
+    "pdf_pages": 4
+   },
+   "ab": {
+    "name": "A1.1_L11_AB.pdf",
+    "file_id": "BQACAgQAAyEGAAMBUidaMQACAiJrJn0b0t0LrDzTq1fUBRAN150ZcwACTiQAAvA8OVGnW8CKbFNNJz0E",
+    "size": 2397420,
+    "message_id": 546,
+    "caption": "Menschen A1.1 · Lektion 11 · Übungsbuch",
+    "printed_pages": null,
+    "pdf_pages": 5,
+    "gap_note": "السكان فيه 5 صفحات بس وصفحة 87 لسه مش متأكد منها: صفحة واحدة ناقصة على الأقل."
+   }
+  },
+  "A1.1:12": {
+   "kb": {
+    "name": "A1.1_L12_KB.pdf",
+    "file_id": "BQACAgQAAyEGAAMBUidaMQACAi5rJn3K1wuJmOcclz3OaC9zz6KvBQACXCQAAvA8OVHrMzxgf-5ezj0E",
+    "size": 3556391,
+    "message_id": 558,
+    "caption": "Menschen A1.1 · Lektion 12 · Kursbuch",
+    "printed_pages": null,
+    "pdf_pages": 4
+   },
+   "ab": {
+    "name": "A1.1_L12_AB.pdf",
+    "file_id": "BQACAgQAAyEGAAMBUidaMQACAiNrJn0drx_KJXkNxZdsFUCdiJvzPQACTyQAAvA8OVFY5XlZPfaS7j0E",
+    "size": 2909743,
+    "message_id": 547,
+    "caption": "Menschen A1.1 · Lektion 12 · Übungsbuch",
+    "printed_pages": "90-95",
     "pdf_pages": 6
    }
   }

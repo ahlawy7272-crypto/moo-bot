@@ -38,6 +38,7 @@ GERMAN = {}
 SLICES = {}
 MENSCHEN_AUDIO = {}
 MENSCHEN_LESSONS = {}
+MENSCHEN_LEVELS = {}
 VIDEOS = {}
 QUIZ = {}
 OFFSET_COMMIT_EVERY = 1200
@@ -609,29 +610,99 @@ def ms_lesson_key(level_code, lesson_no):
     return "%s:%s" % (level_code, lesson_no)
 
 
-def view_ms_lesson(level_code, lesson_no):
-    """ملفات درس واحد (كورسبوخ + أربيتبوخ) — ملفات منفصلة، مش الكتاب كامل."""
-    key = ms_lesson_key(level_code, lesson_no)
-    item = MENSCHEN_LESSONS.get(key)
-    if not item:
-        return ("لسه مفيش ملفات متأكدة للدرس ده.",
+def ms_lesson_video(level_code, lesson_no):
+    """فيديو الشرح بتاع الدرس — الرقم من عنوان الفيديو نفسه، مش ترتيب البلاي ليست."""
+    import json as _json
+    path = os.path.join(BASE_DIR, "data", "menschen_video_lessons.json")
+    try:
+        with open(path, encoding="utf-8") as fh:
+            d = _json.load(fh)
+    except Exception:
+        return None
+    level = (level_code or "").split(".")[0]
+    return (((d.get("levels") or {}).get(level) or {}).get("lessons") or {}).get(str(lesson_no))
+
+
+def ms_lesson_audio_key(level_code, lesson_no):
+    return "%s:L%s" % (level_code, lesson_no)
+
+
+def view_ms_level(level_code):
+    """مستوى واحد: الليكسيونات بس، وكل ليكسيون تفتح شاشتها."""
+    lv = MENSCHEN_LEVELS.get(level_code) or {}
+    lessons = lv.get("lessons") or []
+    if not lessons:
+        return ("لسه مفيش دروس متأكدة للمستوى ده.",
                 [[{"text": "🔙 رجوع", "callback_data": "dgn"}]])
-    kb, ab = item.get("kb"), item.get("ab")
-    lines = ["📚 <b>ملفات Menschen %s · Lektion %s</b>" % (level_code, lesson_no), ""]
-    if kb:
-        lines.append("• Kursbuch | كتاب الشرح · ص %s · %d صفحات" % (kb.get("printed_pages"), kb.get("pdf_pages")))
-    if ab:
-        lines.append("• Übungsbuch | كتاب التمارين · ص %s · %d صفحات" % (ab.get("printed_pages"), ab.get("pdf_pages")))
-    lines.append("")
-    lines.append("دي صفحات الدرس بس من الملفات اللي بعتها الدكتور، مش الكتاب كامل.")
     rows = []
+    ready = 0
+    for n in lessons:
+        item = MENSCHEN_LESSONS.get(ms_lesson_key(level_code, n)) or {}
+        marks = []
+        if item.get("kb") and item.get("ab"):
+            marks.append("📄")
+            ready += 1
+        if ms_lesson_video(level_code, n):
+            marks.append("▶️")
+        if ms_audio_keys(ms_lesson_audio_key(level_code, n)):
+            marks.append("🎧")
+        label = ("Lektion %d   %s" % (n, " ".join(marks))).strip()
+        rows.append([{"text": label, "callback_data": "msl:%s:%d" % (level_code, n)}])
+    rows.append([{"text": "🔙 رجوع", "callback_data": "dgn"}])
+    text = ("📚 <b>Menschen %s</b>\n\n"
+            "%d ليكسيون. دوس على الليكسيون تفتح شاشتها: فيديو الشرح، وكتب الدرس، "
+            "والصوتيات لو نزلت.\n"
+            "📄 = كتب الدرس نزلت · ▶️ = فيديو شرح · 🎧 = صوتيات" % (level_code, len(lessons)))
+    if ready and ready < len(lessons):
+        text += "\n\nنزّلنا %d من %d ليكسيون لحد دلوقتي — الباقي بينزل درس درس." % (ready, len(lessons))
+    return text, rows
+
+
+def view_ms_lesson(level_code, lesson_no):
+    """شاشة درس واحد: فيديو الشرح + كتب الدرس كملفات منفصلة + صوتيات لو نزلت."""
+    key = ms_lesson_key(level_code, lesson_no)
+    item = MENSCHEN_LESSONS.get(key) or {}
+    video = ms_lesson_video(level_code, lesson_no)
+    audio_key = ms_lesson_audio_key(level_code, lesson_no)
+    audio = ms_audio_keys(audio_key)
+    if not item and not video and not audio:
+        return ("لسه مفيش حاجة متأكدة للدرس ده.",
+                [[{"text": "🔙 رجوع", "callback_data": "dms:%s" % level_code}]])
+    kb, ab = item.get("kb"), item.get("ab")
+    lines = ["🎓 <b>Menschen %s · Lektion %s</b>" % (level_code, lesson_no), ""]
+    if video:
+        lines.append("▶️ فيديو الشرح: %s" % video.get("title", ""))
+    if kb:
+        lines.append("📄 Kursbuch · %d صفحات%s" % (
+            kb.get("pdf_pages") or 0,
+            (" · ص %s" % kb["printed_pages"]) if kb.get("printed_pages") else ""))
+    if ab:
+        lines.append("📄 Übungsbuch · %d صفحات%s" % (
+            ab.get("pdf_pages") or 0,
+            (" · ص %s" % ab["printed_pages"]) if ab.get("printed_pages") else ""))
+    if audio:
+        lines.append("🎧 صوتيات الدرس · %d تراك" % len(audio))
+    gaps = [x.get("gap_note") for x in (kb, ab) if x and x.get("gap_note")]
+    if gaps:
+        lines.append("")
+        for g in gaps:
+            lines.append("⚠️ %s" % g)
+    if kb or ab:
+        lines.append("")
+        lines.append("دي صفحات الدرس بس من الملفات اللي بعتها الدكتور، مش الكتاب كامل.")
+    rows = []
+    if video:
+        rows.append([{"text": "▶️ فيديو الشرح · Lektion %s" % lesson_no, "url": video["url"]}])
     if kb:
         rows.append([{"text": "📄 Kursbuch · Lektion %s" % lesson_no,
                       "callback_data": "msd:%s:kb" % key}])
     if ab:
         rows.append([{"text": "📄 Übungsbuch · Lektion %s" % lesson_no,
                       "callback_data": "msd:%s:ab" % key}])
-    rows.append([{"text": "🔙 رجوع", "callback_data": "dgn"}])
+    if audio:
+        rows.append([{"text": "🎧 صوتيات الدرس · Lektion %s" % lesson_no,
+                      "callback_data": "msa:%s" % audio_key}])
+    rows.append([{"text": "🔙 رجوع للليكسيونات", "callback_data": "dms:%s" % level_code}])
     return "\n".join(lines), rows
 
 
@@ -658,15 +729,11 @@ def view_de_extra():
         rows.append([{"text": "▶️ %s (%s فيديو)" % (label, count),
                       "url": "https://www.youtube.com/playlist?list=%s" % pid}])
     rows.append([{"text": "📺 القناة على يوتيوب", "url": EXTRA_CHANNEL}])
-    for _lvl in ("A1", "A2"):
-        rows.append([{"text": "🎬 فيديوهات الشرح — %s (درس درس)" % _lvl,
-                      "callback_data": "dmv:%s" % _lvl}])
-    if ms_audio_keys("A1.1:L1"):
-        rows.append([{"text": "🎧 صوتيات الدرس الأول — A1.1 (15 تراك)",
-                      "callback_data": "msa:A1.1:L1"}])
-    if MENSCHEN_LESSONS.get("A1.1:1"):
-        rows.append([{"text": "📚 ملفات الدرس الأول — A1.1 (Kursbuch + Übungsbuch)",
-                      "callback_data": "msl:A1.1:1"}])
+    for _code in sorted(MENSCHEN_LEVELS):
+        _lv = MENSCHEN_LEVELS.get(_code) or {}
+        rows.append([{"text": "📚 Menschen %s — الليكسيونات (%d)" % (_code, len(_lv.get("lessons") or [])),
+                      "callback_data": "dms:%s" % _code}])
+    rows.append([{"text": "🎬 فيديوهات الشرح — A2 (درس درس)", "callback_data": "dmv:A2"}])
     rows.append([{"text": "🔙 رجوع", "callback_data": "de"}])
     return text, rows
 
@@ -1255,7 +1322,7 @@ def handle_update(bot, terms, update, state):
         chat_id = chat["id"]
         message_id = message.get("message_id")
         try:
-            if data in ("de", "de:nz", "de:ms", "soon", "dgn") or data.startswith(("dl:", "dn:", "dg:", "msa:", "msf:", "dmv:", "msl:", "msd:")):
+            if data in ("de", "de:nz", "de:ms", "soon", "dgn") or data.startswith(("dl:", "dn:", "dg:", "msa:", "msf:", "dmv:", "msl:", "msd:", "dms:")):
                 if not can_access_german(bot, chat_id, (cb.get("from") or {}).get("id")):
                     bot.call("answerCallbackQuery", {
                         "callback_query_id": cb["id"], "show_alert": True,
@@ -1286,6 +1353,8 @@ def handle_update(bot, terms, update, state):
                 text, kb = view_de_extra()
             elif data.startswith("dmv:"):
                 text, kb = view_de_ms_videos(data.split(":")[1])
+            elif data.startswith("dms:"):
+                text, kb = view_ms_level(data.split(":")[1])
             elif data.startswith("msl:"):
                 _p = data.split(":")
                 text, kb = view_ms_lesson(_p[1], _p[2])
@@ -1541,7 +1610,9 @@ def main():
     VIDEOS.update(load_json_data("german_videos.json"))
     QUIZ.update(load_json_data("german_quiz.json"))
     MENSCHEN_AUDIO.update(load_json_data("menschen_audio.json").get("tracks") or {})
-    MENSCHEN_LESSONS.update(load_json_data("menschen_lessons.json").get("lessons") or {})
+    _ms_lessons = load_json_data("menschen_lessons.json")
+    MENSCHEN_LESSONS.update(_ms_lessons.get("lessons") or {})
+    MENSCHEN_LEVELS.update(_ms_lessons.get("levels") or {})
     print("german slices: %d, video lessons: %d" % (
         len(SLICES), sum(len(v) for v in (VIDEOS.get("levels") or {}).values())), flush=True)
     print("aliases: %d" % len(ALIASES), flush=True)

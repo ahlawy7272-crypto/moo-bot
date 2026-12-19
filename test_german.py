@@ -278,7 +278,7 @@ assert "9 تراك" in _at and "6 تراك" in _at, _at
 _msf = [r[0]["callback_data"] for r in _ak if r[0].get("callback_data", "").startswith("msf:")]
 assert len(_msf) == 15 and len(set(_msf)) == 15, _msf
 _lt, _lk = B.view_de_extra()
-assert any("صوتيات الدرس الأول" in r[0].get("text", "") for r in _lk), _lk
+assert not any("صوتيات الدرس الأول" in r[0].get("text", "") for r in _lk), "no per-lesson audio rows on the landing"
 
 
 # فيديوهات الشرح درس درس: 24 لكل مستوى، لينكات حقيقية، ومفيش B1
@@ -290,23 +290,50 @@ assert all("youtube.com/watch?v=" in b["url"] for b in _vids), _vids[:2]
 assert [int(b["text"].split()[2]) for b in _vids] == list(range(1, 25)), "lesson order"
 _lt2, _lk2 = B.view_de_extra()
 _cb2 = [r[0].get("callback_data") for r in _lk2 if "callback_data" in r[0]]
-assert "dmv:A1" in _cb2 and "dmv:A2" in _cb2, _cb2
+assert "dmv:A2" in _cb2, _cb2
 assert "dmv:B1" not in _cb2, _cb2
 
 
-# ملفات درس واحد: كورسبوخ + أربيتبوخ، صفحات متأكدة، مفيش ZIP
+# الدروس: هير ناصر > A1 > Lektion، وكل ليكسيون شاشة واحدة (فيديو + ملفات + صوتيات)
 import json as _j2
-_ml = _j2.load(open('data/menschen_lessons.json', encoding='utf-8'))["lessons"]
+_md = _j2.load(open('data/menschen_lessons.json', encoding='utf-8'))
+_ml = _md["lessons"]
 B.MENSCHEN_LESSONS.update(_ml)
-assert "A1.1:1" in _ml, _ml.keys()
+B.MENSCHEN_LEVELS.update(_md["levels"])
+assert len(_ml) == 12, len(_ml)
+assert _md["levels"]["A1.1"]["lessons"] == list(range(1, 13))
+for _k, _v in _ml.items():
+    for _b in ("kb", "ab"):
+        assert _v[_b].get("file_id"), (_k, _b)
+
 _lt3, _lk3 = B.view_ms_lesson("A1.1", "1")
 assert "9-12" in _lt3 and "6-11" in _lt3, _lt3
 _msd = [r[0]["callback_data"] for r in _lk3 if r[0].get("callback_data", "").startswith("msd:")]
 assert _msd == ["msd:A1.1:1:kb", "msd:A1.1:1:ab"], _msd
-_lt4, _lk4 = B.view_ms_lesson("A1.1", "5")
-assert "لسه مفيش ملفات" in _lt4, _lt4
+_urls = [r[0].get("url") for r in _lk3 if r[0].get("url")]
+assert _urls and "youtube.com/watch?v=" in _urls[0], _urls
+assert any(r[0].get("callback_data") == "msa:A1.1:L1" for r in _lk3), "L1 audio button"
+check("msl:A1.1:1", _lt3, _lk3)
+
+_lt8, _lk8 = B.view_ms_lesson("A1.1", "2")
+assert not any(r[0].get("callback_data", "").startswith("msa:") for r in _lk8), "L2 audio not staged yet"
+assert len([r for r in _lk8 if r[0].get("callback_data", "").startswith("msd:")]) == 2, _lk8
+
+_lt7, _lk7 = B.view_ms_lesson("A1.1", "7")
+assert u"ناقصة" in _lt7, _lt7
+_lt11, _lk11 = B.view_ms_lesson("A1.1", "11")
+assert u"87" in _lt11, _lt11
+
+_lt6, _lk6 = B.view_ms_level("A1.1")
+_rows6 = [r[0]["callback_data"] for r in _lk6 if r[0].get("callback_data", "").startswith("msl:")]
+assert _rows6 == ["msl:A1.1:%d" % n for n in range(1, 13)], _rows6
+check("dms:A1.1", _lt6, _lk6)
+
 _lt5, _lk5 = B.view_de_extra()
-assert any("ملفات الدرس الأول" in r[0].get("text", "") for r in _lk5), _lk5
+_cb5 = [r[0].get("callback_data") for r in _lk5 if r[0].get("callback_data")]
+assert "dms:A1.1" in _cb5, _cb5
+assert not any(c.startswith("msl:") for c in _cb5), "no per-lesson rows on the landing"
+check("dgn", _lt5, _lk5)
 
 print("\nPROBLEMS:", problems or "none")
 sys.exit(1 if problems else 0)
