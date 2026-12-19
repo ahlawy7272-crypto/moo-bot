@@ -546,27 +546,39 @@ def ms_audio_keys(lesson_key):
     return [k for k in MENSCHEN_AUDIO if k.startswith(lesson_key + ":")]
 
 
+def ms_audio_sort(key):
+    """ترتيب التراكات: رقم التراك لو موجود، وإلا الـcue."""
+    item = MENSCHEN_AUDIO.get(key) or {}
+    if item.get("order"):
+        return (0, item["order"], "")
+    return (1, 0, str(item.get("cue") or ""))
+
+
+def ms_audio_label(book, item):
+    """اسم الزرار: cue وصفحة لو معروفين، وإلا اللي مكتوب في اسم الملف نفسه."""
+    if item.get("cue") and item.get("page"):
+        return u"▶️ %s · cue %s · ص %s" % (book, item["cue"], item["page"])
+    return u"▶️ %s · %s" % (book, item.get("label") or item.get("name") or "")
+
+
 def view_ms_audio(lesson_key):
-    """صوتيات درس واحد كملفات منفصلة — مفيش ZIP، وملفات الـPDF لسه مش موجودة."""
+    """صوتيات درس واحد كملفات منفصلة — مفيش ZIP."""
     keys = ms_audio_keys(lesson_key)
     if not keys:
-        return ("لسه مفيش صوتيات متأكدة للدرس ده.",
-                [[{"text": "🔙 رجوع", "callback_data": "dgn"}]])
+        return (u"لسه مفيش صوتيات متأكدة للدرس ده.",
+                [[{"text": u"🔙 رجوع", "callback_data": "dgn"}]])
     kb = [k for k in keys if ":kb:" in k]
     ab = [k for k in keys if ":ab:" in k]
     parts = lesson_key.split(":")
-    text = ("🎧 <b>صوتيات Menschen %s · %s</b>\n\n"
-            "كورسبوخ: %d تراك · أربيتبوخ: %d تراك.\n"
-            "كل زرار بيبعت تراك واحد بس. ملفات الدرس (PDF) لسه مش موجودة، "
-            "والدرس مش مكتمل من غيرها." % (parts[0], parts[1], len(kb), len(ab)))
+    text = (u"🎧 <b>صوتيات Menschen %s · %s</b>\n\n"
+            u"كورسبوخ: %d تراك · أربيتبوخ: %d تراك.\n"
+            u"كل زرار بيبعت تراك واحد بس." % (parts[0], parts[1], len(kb), len(ab)))
     rows = []
-    for k in sorted(kb, key=lambda x: MENSCHEN_AUDIO[x]["cue"]):
-        rows.append([{"text": "▶️ KB · cue %s · ص %s" % (MENSCHEN_AUDIO[k]["cue"], MENSCHEN_AUDIO[k]["page"]),
-                      "callback_data": "msf:" + k}])
-    for k in sorted(ab, key=lambda x: MENSCHEN_AUDIO[x]["cue"]):
-        rows.append([{"text": "▶️ AB · cue %s · ص %s" % (MENSCHEN_AUDIO[k]["cue"], MENSCHEN_AUDIO[k]["page"]),
-                      "callback_data": "msf:" + k}])
-    rows.append([{"text": "🔙 رجوع", "callback_data": "dgn"}])
+    for k in sorted(kb, key=ms_audio_sort):
+        rows.append([{"text": ms_audio_label("KB", MENSCHEN_AUDIO[k]), "callback_data": "msf:" + k}])
+    for k in sorted(ab, key=ms_audio_sort):
+        rows.append([{"text": ms_audio_label("AB", MENSCHEN_AUDIO[k]), "callback_data": "msf:" + k}])
+    rows.append([{"text": u"🔙 رجوع", "callback_data": "dgn"}])
     return text, rows
 
 
@@ -574,7 +586,10 @@ def deliver_ms_audio(bot, chat_id, key):
     item = MENSCHEN_AUDIO.get(key)
     if not item:
         return False
-    caption = "%s · cue %s · ص %s" % (item["name"], item["cue"], item["page"])
+    if item.get("cue") and item.get("page"):
+        caption = "%s · cue %s · ص %s" % (item["name"], item["cue"], item["page"])
+    else:
+        caption = item.get("caption") or item.get("label") or item["name"]
     try:
         bot.send_audio(chat_id, item["file_id"], caption)
         return True
